@@ -753,6 +753,11 @@ function copyOTPCopy(code, button) {
   });
 }
 
+// ═══ MODAL FUNCTIONS ═══
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
 function loadApp(){
   document.getElementById('loginWrapper').style.display='none';
   document.getElementById('appHeader').style.display='flex';
@@ -1406,11 +1411,6 @@ function downloadBroadsheet(cls,subject){
 
 function downloadReportCard(){
   showToast('PDF download coming soon...','info');
-}
-
-// ═══ MODAL FUNCTIONS ═══
-function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('open');
 }
 
 // ═══ PAGE ROUTER ═══
