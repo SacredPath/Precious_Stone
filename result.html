@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolKit — Result Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --ink:#0f0e0d;--ink2:#3a3830;--ink3:#7a7770;
+  --paper:#faf9f7;--paper2:#f2f0ec;--paper3:#e8e5df;
+  --accent:#1a6b3c;--accent2:#0f4526;--accent-light:#e8f5ee;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --red:#c0392b;--red-light:#fde8e8;
+  --blue:#1e40af;--blue-light:#eff6ff;
+  --gold:#b8973a;
+  --r:10px;--r-lg:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 24px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Sora',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+/* LOGIN */
+.login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--paper);
+  background-image:radial-gradient(circle at 20% 80%,rgba(26,107,60,.06) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(184,151,58,.06) 0%,transparent 50%);}
+.login-card{width:440px;background:#fff;border-radius:var(--r-lg);border:1px solid var(--paper3);box-shadow:var(--shadow-lg);overflow:hidden;animation:slideIn .3s ease;}
+.login-header{padding:2rem 2rem 1.5rem;}
+.login-logo{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);margin-bottom:1.5rem;}
+.login-logo span{color:var(--gold);}
+.login-tabs{display:flex;background:var(--paper2);border-radius:8px;padding:3px;gap:3px;}
+.login-tab{flex:1;font-size:12px;font-weight:500;padding:7px;text-align:center;border-radius:6px;cursor:pointer;transition:all .2s;color:var(--ink3);border:none;background:none;font-family:'Sora',sans-serif;}
+.login-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.login-body{padding:1.5rem 2rem 2rem;}
+.login-title{font-size:18px;font-weight:600;margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--ink3);margin-bottom:1.5rem;line-height:1.5;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:5px;}
+.field input,.field select{width:100%;padding:10px 13px;border:1px solid var(--paper3);border-radius:var(--r);font-family:'Sora',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);transition:border .15s;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);background:#fff;}
+.btn-login{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-family:'Sora',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-login:hover{background:var(--accent2);}
+.btn-login:disabled{opacity:.6;cursor:not-allowed;}
+.otp-row{display:flex;gap:8px;margin-bottom:14px;}
+.otp-input{width:40px;height:40px;text-align:center;font-size:16px;font-weight:600;padding:8px;border:1px solid var(--paper3);border-radius:6px;font-family:'Sora',sans-serif;color:var(--ink);background:var(--paper);outline:none;transition:border .15s;}
+.otp-input:focus{border-color:var(--accent);background:#fff;}
+.otp-display-card{background:var(--accent-light);border:1px solid var(--accent);border-radius:8px;padding:12px;margin:8px 0;text-align:center;}
+.otp-display-label{font-size:12px;font-weight:500;color:var(--accent2);margin-bottom:6px;}
+.otp-display-code{font-size:24px;font-weight:700;color:var(--accent2);letter-spacing:4px;margin:8px 0;font-family:'Sora',sans-serif;}
+.otp-copy-btn{background:var(--accent);color:white;border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:4px;}
+.otp-copy-btn:hover{background:var(--accent2);}
+.wa-badge{display:flex;align-items:center;gap:8px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 13px;font-size:12px;color:#2e7d32;margin-bottom:14px;}
+.login-footer{font-size:11px;color:var(--ink3);text-align:center;margin-top:16px;}
+.phone-row{display:flex;gap:8px;}
+.phone-prefix{padding:10px 13px;background:var(--paper2);border:1px solid var(--paper3);border-radius:var(--r);font-size:13px;color:var(--ink3);white-space:nowrap;}
+.phone-row input{flex:1;}
+
+/* APP HEADER */
+.app-header{background:var(--ink);color:var(--paper);height:50px;display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:100;}
+.app-header-logo{font-family:'DM Serif Display',serif;font-size:17px;color:#fff;margin-right:1rem;}
+.app-header-logo span{color:var(--gold);}
+.app-header-title{font-size:13px;font-weight:500;color:rgba(255,255,255,.6);}
+.app-header-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.app-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+.role-badge{font-size:10px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:2px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.15);}
+
+/* APP SHELL */
+.app-shell{display:none;}
+.app-shell.visible{display:flex;min-height:calc(100vh - 50px);}
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--paper3);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:50px;height:calc(100vh - 50px);overflow-y:auto;}
+.sidebar-section{padding:1.25rem 1rem .5rem;}
+.sidebar-section-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:0 .5rem;margin-bottom:.4rem;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink2);transition:all .15s;margin-bottom:2px;}
+.nav-item:hover{background:var(--paper2);color:var(--ink);}
+.nav-item.active{background:var(--accent-light);color:var(--accent2);font-weight:500;}
+.nav-item svg{flex-shrink:0;opacity:.7;}
+.nav-item.active svg{opacity:1;}
+.sidebar-footer{margin-top:auto;padding:1rem;border-top:1px solid var(--paper3);}
+.sidebar-user{font-size:12px;color:var(--ink3);margin-bottom:8px;padding:0 8px;}
+.sidebar-user strong{display:block;color:var(--ink2);font-size:13px;margin-bottom:2px;}
+.logout-btn{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);cursor:pointer;padding:6px 8px;border-radius:6px;transition:all .15s;background:none;border:none;width:100%;font-family:'Sora',sans-serif;}
+.logout-btn:hover{color:var(--red);background:var(--red-light);}
+.main-content{flex:1;overflow-y:auto;}
+.page{display:none;padding:2rem;max-width:1100px;}
+.page.active{display:block;animation:fadeIn .25s ease;}
+
+/* PAGE */
+.page-header{margin-bottom:2rem;}
+.page-title{font-size:24px;font-weight:600;letter-spacing:-.4px;}
+.page-sub{font-size:13px;color:var(--ink3);margin-top:4px;}
+.page-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{font-family:'Sora',sans-serif;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .15s;border:1px solid transparent;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-secondary{background:var(--paper2);color:var(--ink2);border-color:var(--paper3);}
+.btn-secondary:hover{background:var(--paper3);}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:#fca5a5;}
+.btn-danger:hover{background:#fecaca;}
+.btn-sm{font-size:12px;padding:5px 12px;border-radius:6px;}
+.btn-outline{background:#fff;color:var(--ink2);border:1px solid var(--paper3);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:2rem;}
+.stat-card{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);padding:1.25rem;}
+.stat-val{font-size:28px;font-weight:700;letter-spacing:-1px;}
+.stat-lbl{font-size:11px;color:var(--ink3);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.stat-card.accent{background:var(--accent);border-color:var(--accent2);}
+.stat-card.accent .stat-val,.stat-card.accent .stat-lbl{color:#fff;}
+.stat-card.accent .stat-lbl{opacity:.7;}
+
+/* TABLES */
+.table-card{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);}
+.table-card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.table-card-title{font-size:14px;font-weight:600;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);padding:10px 14px;text-align:left;background:var(--paper2);border-bottom:1px solid var(--paper3);}
+td{font-size:13px;padding:11px 14px;border-bottom:1px solid var(--paper2);color:var(--ink2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--paper);}
+input[type=number].mark-input{width:64px;padding:5px 8px;border:1px solid var(--paper3);border-radius:6px;font-family:'Sora',sans-serif;font-size:13px;text-align:center;background:var(--paper);transition:border .15s;outline:none;}
+input[type=number].mark-input:focus{border-color:var(--accent);background:#fff;}
+input[type=number].mark-input:disabled{opacity:.5;cursor:not-allowed;}
+
+/* GRADES & BADGES */
+.grade{display:inline-flex;align-items:center;justify-content:center;width:34px;height:22px;border-radius:5px;font-size:11px;font-weight:700;}
+.g-a1,.g-b2,.g-b3{background:#dcfce7;color:#14532d;}
+.g-c4,.g-c5,.g-c6{background:#fef9c3;color:#713f12;}
+.g-d7,.g-e8{background:#ffedd5;color:#7c2d12;}
+.g-f9{background:#fee2e2;color:#7f1d1d;}
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;}
+.badge-green{background:var(--accent-light);color:var(--accent2);}
+.badge-amber{background:var(--amber-light);color:#92400e;}
+.badge-red{background:var(--red-light);color:#991b1b;}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-gray{background:var(--paper2);color:var(--ink3);}
+.fee-paid{background:#dcfce7;color:#14532d;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600;}
+.fee-unpaid{background:#fee2e2;color:#7f1d1d;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600;}
+.fee-partial{background:#fef9c3;color:#713f12;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:600;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:500;color:var(--ink2);}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;color:var(--ink);background:var(--paper);outline:none;transition:border .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);background:#fff;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:var(--r-lg);width:560px;max-width:95vw;box-shadow:var(--shadow-lg);max-height:90vh;display:flex;flex-direction:column;}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--paper3);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:600;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:20px;line-height:1;padding:2px;}
+.modal-body{padding:1.5rem;overflow-y:auto;flex:1;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--paper3);display:flex;justify-content:flex-end;gap:8px;}
+
+/* ALERTS */
+.alert{display:flex;align-items:flex-start;gap:10px;padding:.875rem 1rem;border-radius:8px;font-size:13px;margin-bottom:1rem;}
+.alert-warning{background:var(--amber-light);border:1px solid #fbbf24;color:#92400e;}
+.alert-success{background:var(--accent-light);border:1px solid #6ee7b7;color:var(--accent2);}
+.alert-info{background:var(--blue-light);border:1px solid #93c5fd;color:var(--blue);}
+.alert-error{background:var(--red-light);border:1px solid #fca5a5;color:#991b1b;}
+
+/* PROGRESS */
+.progress-bar{height:5px;background:var(--paper3);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .3s;}
+
+/* REPORT CARD */
+.report-preview{background:#fff;border:1px solid var(--paper3);border-radius:var(--r-lg);max-width:740px;margin:0 auto;overflow:hidden;box-shadow:var(--shadow);}
+.rc-header{background:var(--ink);color:#fff;padding:2rem;display:flex;align-items:center;gap:1.5rem;}
+.rc-crest{width:60px;height:60px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);flex-shrink:0;}
+.rc-school-name{font-family:'DM Serif Display',serif;font-size:20px;}
+.rc-school-sub{font-size:12px;opacity:.6;margin-top:3px;}
+.rc-term-badge{margin-left:auto;text-align:right;}
+.rc-term-badge .term{font-size:13px;font-weight:600;color:var(--gold);}
+.rc-term-badge .session{font-size:11px;opacity:.6;margin-top:2px;}
+.rc-student-bar{background:var(--paper2);padding:1rem 2rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;border-bottom:1px solid var(--paper3);}
+.rc-field-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);font-weight:600;}
+.rc-field-val{font-size:13px;font-weight:600;margin-top:2px;}
+.rc-body{padding:1.5rem 2rem;}
+.rc-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--paper3);}
+.rc-table{width:100%;border-collapse:collapse;margin-bottom:1.5rem;font-size:12px;}
+.rc-table th{background:var(--ink);color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.06em;}
+.rc-table td{padding:8px 10px;border-bottom:1px solid var(--paper2);}
+.rc-table tr:nth-child(even) td{background:var(--paper);}
+.rc-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.rc-summary-card{background:var(--paper2);border-radius:8px;padding:1rem;}
+.rc-summary-val{font-size:22px;font-weight:700;letter-spacing:-1px;}
+.rc-summary-lbl{font-size:11px;color:var(--ink3);margin-top:2px;}
+.rc-remarks{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.rc-remark-box{border:1px solid var(--paper3);border-radius:8px;padding:1rem;}
+.rc-remark-label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:600;margin-bottom:6px;}
+.rc-remark-text{font-size:13px;font-style:italic;color:var(--ink2);}
+.rc-sign-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;border-top:1px solid var(--paper3);padding-top:1rem;}
+.rc-sign{text-align:center;}
+.rc-sign-line{border-top:1px solid var(--ink3);margin:0 .5rem 4px;}
+.rc-sign-label{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;}
+.rc-psychomotor{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.5rem;}
+.rc-psycho-item{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--paper);border-radius:6px;font-size:12px;}
+.rc-psycho-rating{font-weight:600;color:var(--accent2);}
+.rc-stamp{width:70px;height:70px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent2);text-align:center;line-height:1.3;opacity:.7;margin:0 auto;}
+
+/* AUDIT */
+.audit-row{border-bottom:1px solid var(--paper2);padding:10px 14px;display:grid;grid-template-columns:155px 120px 1fr 110px;gap:12px;align-items:start;font-size:12px;}
+.audit-row:last-child{border-bottom:none;}
+.audit-time{color:var(--ink3);font-size:11px;}
+.audit-actor{font-weight:600;color:var(--ink2);}
+.audit-action{color:var(--ink2);line-height:1.4;}
+.audit-entity{color:var(--ink3);font-size:11px;text-align:right;}
+.audit-pill{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-right:4px;}
+.audit-pill.create{background:#dcfce7;color:#14532d;}
+.audit-pill.update{background:var(--blue-light);color:var(--blue);}
+.audit-pill.delete{background:#fee2e2;color:#7f1d1d;}
+.audit-pill.approve{background:var(--accent-light);color:var(--accent2);}
+.audit-pill.reject{background:var(--amber-light);color:#92400e;}
+.audit-pill.login{background:var(--paper2);color:var(--ink3);}
+
+/* MISC */
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner2{width:20px;height:20px;border:2px solid var(--paper3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+.offline-banner{background:var(--amber-light);border-bottom:1px solid #fbbf24;padding:6px 1.5rem;font-size:12px;color:#92400e;display:flex;align-items:center;gap:8px;}
+.dot-pulse{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){.sidebar{display:none;}.login-card{width:95vw;}.form-grid{grid-template-columns:1fr;}.rc-summary{grid-template-columns:1fr 1fr;}.audit-row{grid-template-columns:1fr;gap:2px;}}
+.search-bar{width:100%;max-width:320px;padding:8px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;outline:none;}
+.search-bar:focus{border-color:var(--accent);}
+code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:3px;font-size:11px;}
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<header class="app-header" id="appHeader" style="display:none">
+  <div class="app-header-logo">School<span>Kit</span></div>
+  <div class="app-header-title">Results Management</div>
+  <div class="app-header-right">
+    <span class="role-badge" id="navRoleBadge">—</span>
+    <div class="app-avatar" id="navAvatar">?</div>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div class="login-wrapper" id="loginWrapper">
+  <div style="text-align: center; margin-bottom: 1rem;">
+    <a href="index.html" style="color: var(--ink3); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='var(--ink2)'" onmouseout="this.style.color='var(--ink3)'">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M8 12L4 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to Tools
+    </a>
+  </div>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">School<span>Kit</span> — Results</div>
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="setLoginTab('admin')">Admin</button>
+        <button class="login-tab" onclick="setLoginTab('teacher')">Teacher</button>
+        <button class="login-tab" onclick="setLoginTab('student')">Student / Parent</button>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="login-body" id="loginAdmin">
+      <div class="login-title">Administrator</div>
+      <div class="login-sub">Secure admin login with username and password only.</div>
+      <div class="field"><label>Username</label><input type="text" id="adminUser" placeholder="admin" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginAdmin()"></div>
+      <button class="btn-login" id="btnAdminLogin" onclick="loginAdmin()">Sign in as Administrator</button>
+    </div>
+
+    <!-- TEACHER WhatsApp OTP -->
+    <div class="login-body" id="loginTeacher" style="display:none">
+      <div class="login-title">Teacher portal</div>
+      <div class="login-sub">Enter your registered WhatsApp number. An OTP will be sent to the number saved by admin.</div>
+      <div id="teacherStep1">
+        <div class="field"><label>WhatsApp number (as registered by admin)</label>
+          <div class="phone-row"><span class="phone-prefix">+234</span>
+          <input type="tel" id="teacherPhone" placeholder="08012345678" maxlength="11"></div>
+        </div>
+        <button class="btn-login" id="btnTeacherOTP" onclick="sendTeacherOTP()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Send WhatsApp OTP
+        </button>
+      </div>
+      <div id="teacherStep2" style="display:none">
+        <div class="wa-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span id="teacherOTPMsg">OTP sent to your WhatsApp. Expires in 10 min.</span>
+        </div>
+        <div class="field"><label>Enter 6-digit OTP</label></div>
+        <div class="otp-row">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp0" oninput="otpNext('totp',0)" onpaste="handleOTPPaste(event, 'totp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp1" oninput="otpNext('totp',1)" onpaste="handleOTPPaste(event, 'totp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp2" oninput="otpNext('totp',2)" onpaste="handleOTPPaste(event, 'totp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp3" oninput="otpNext('totp',3)" onpaste="handleOTPPaste(event, 'totp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp4" oninput="otpNext('totp',4)" onpaste="handleOTPPaste(event, 'totp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="totp5" oninput="otpNext('totp',5)" onpaste="handleOTPPaste(event, 'totp')">
+        </div>
+        <button class="btn-login" id="btnTeacherVerify" onclick="verifyTeacherOTP()">Verify &amp; Sign In</button>
+        <div class="login-footer"><a href="#" onclick="resetTeacherStep()" style="color:var(--accent)">← Use a different number</a></div>
+      </div>
+    </div>
+
+    <!-- STUDENT / PARENT WhatsApp OTP -->
+    <div class="login-body" id="loginStudent" style="display:none">
+      <div class="login-title">Student / Parent access</div>
+      <div class="login-sub">Enter the ward's admission number. OTP will be sent to the parent WhatsApp number registered by admin.</div>
+      <div id="waStep1">
+        <div class="field"><label>Admission number</label><input type="text" id="admNum" placeholder="e.g. ADM/2024/001" autocomplete="off"></div>
+        <button class="btn-login" id="btnSendOTP" onclick="sendWhatsappOTP()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Send WhatsApp OTP
+        </button>
+      </div>
+      <div id="waStep2" style="display:none">
+        <div class="wa-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span id="waOTPMsg">OTP sent to parent WhatsApp. Expires in 10 minutes.</span>
+        </div>
+        <div class="field"><label>Enter 6-digit OTP</label></div>
+        <div class="otp-row">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp0" oninput="otpNext('otp',0)" onpaste="handleOTPPaste(event, 'otp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp1" oninput="otpNext('otp',1)" onpaste="handleOTPPaste(event, 'otp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp2" oninput="otpNext('otp',2)" onpaste="handleOTPPaste(event, 'otp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp3" oninput="otpNext('otp',3)" onpaste="handleOTPPaste(event, 'otp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp4" oninput="otpNext('otp',4)" onpaste="handleOTPPaste(event, 'otp')">
+          <input class="otp-input" type="text" inputmode="numeric" maxlength="1" id="otp5" oninput="otpNext('otp',5)" onpaste="handleOTPPaste(event, 'otp')">
+        </div>
+        <button class="btn-login" id="btnVerifyOTP" onclick="verifyOTP()">Verify &amp; view results</button>
+        <div class="login-footer"><a href="#" onclick="resetStudentStep()" style="color:var(--accent)">← Use a different admission number</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell" id="appShell">
+  <aside class="sidebar">
+    <div id="sidebarContent"></div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebarUser"></div>
+      <button class="logout-btn" onclick="logout()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Sign out
+      </button>
+    </div>
+  </aside>
+  <main class="main-content" id="mainContent"></main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">—</span>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+// ═══ CONFIGURATION — Replace with your values ═══
+const SUPABASE_URL     = 'https://your-project.supabase.co';
+const SUPABASE_ANON_KEY= 'your-anon-key-here';
+const ADMIN_USERNAME   = 'admin';
+const ADMIN_PASSWORD   = 'admin123'; // Change before going live!
+
+// ═══ SUPABASE CLIENT ═══
+let supabaseClient=null;
+try {
+  if(SUPABASE_URL!=='https://your-project.supabase.co')
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+} catch(e){console.warn('Supabase init failed:',e);}
+
+const SUPA={
+  ok(){return!!supabaseClient;},
+  async upsert(table,data){if(!supabaseClient)return;try{const{error}=await supabaseClient.from(table).upsert(data);if(error)console.error(table,error);}catch(e){console.error(e);}},
+  async insert(table,data){if(!supabaseClient)return;try{await supabaseClient.from(table).insert(data);}catch(e){}},
+  async select(table,opts={}){
+    if(!supabaseClient)return null;
+    try{
+      let q=supabaseClient.from(table).select(opts.cols||'*');
+      if(opts.limit)q=q.limit(opts.limit);
+      if(opts.order)q=q.order(opts.order,{ascending:opts.asc!==false});
+      const{data,error}=await q;
+      if(error){console.error(table,error);return null;}
+      return data;
+    }catch(e){return null;}
+  }
+};
+
+// ═══ TOAST NOTIFICATIONS ═══
+function showToast(message, type = 'info'){
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: ${type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--accent)' : 'var(--ink)'};
+    color: white; padding: 12px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; z-index: 9999;
+    box-shadow: var(--shadow-lg); animation: slideIn 0.3s ease;
+  `;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.4s';
+    setTimeout(() => toast.remove(), 400);
+  }, 3000);
+}
+
+// ═══ LOCAL STORAGE LAYER ═══
+const DB={
+  get(k){try{return JSON.parse(localStorage.getItem('srms_'+k))||null;}catch{return null;}},
+  set(k,v){localStorage.setItem('srms_'+k,JSON.stringify(v));},
+  getOr(k,d){return this.get(k)??d;}
+};
+
+// ═══ SEED DEMO DATA ═══
+function seedData(){
+  if(DB.get('seeded'))return;
+  DB.set('school',{name:'Bright Future Academy',address:'No. 5 Adekunle Street, Port Harcourt',motto:'Excellence in All Things',session:'2024/2025',currentTerm:'2nd Term',nextTerm:'18 September 2025'});
+  DB.set('admin_creds',{username:'admin',password:'admin123'});
+  DB.set('teachers',[
+    {id:'STF/001',name:'Mrs. Adaeze Okonkwo',phone:'08012345678',email:'adaeze@school.ng',subjects:['Mathematics','Further Maths'],classes:['JSS 2B','SS 1A']},
+    {id:'STF/002',name:'Mr. Emeka Chukwu',phone:'08023456789',email:'emeka@school.ng',subjects:['English Language','Literature'],classes:['JSS 1A','JSS 2B']},
+    {id:'STF/003',name:'Mrs. Aisha Bello',phone:'08034567890',email:'aisha@school.ng',subjects:['Basic Science','Chemistry'],classes:['JSS 1A','SS 1A']}
+  ]);
+  DB.set('classes',['JSS 1A','JSS 1B','JSS 2A','JSS 2B','JSS 3A','JSS 3B','SS 1A','SS 1B','SS 2A','SS 2B','SS 3A','SS 3B']);
+  DB.set('subjects',['Mathematics','English Language','Basic Science','Social Studies','CRS/IRS','French','Agric Science','Business Studies','Literature','Chemistry','Physics','Biology','Further Maths','Economics','Government','Civic Education','Computer Science','Technical Drawing']);
+  DB.set('students',[
+    {id:'ADM/2024/001',name:'Adeyemi, Chisom',cls:'JSS 2B',parentPhone:'08012345678',gender:'F',fee_status:'paid',fee_amount:45000},
+    {id:'ADM/2024/002',name:'Eze, Tochukwu',cls:'JSS 2B',parentPhone:'08087654321',gender:'M',fee_status:'partial',fee_amount:22500},
+    {id:'ADM/2024/003',name:'Ibrahim, Fatima',cls:'JSS 2B',parentPhone:'08023456789',gender:'F',fee_status:'unpaid',fee_amount:0},
+    {id:'ADM/2024/004',name:'Okafor, Emeka',cls:'JSS 2B',parentPhone:'08034567890',gender:'M',fee_status:'paid',fee_amount:45000},
+    {id:'ADM/2024/005',name:'Uche, Blessing',cls:'JSS 2B',parentPhone:'08045678901',gender:'F',fee_status:'paid',fee_amount:45000},
+    {id:'ADM/2024/006',name:'Yusuf, Aisha',cls:'JSS 1A',parentPhone:'08056789012',gender:'F',fee_status:'unpaid',fee_amount:0},
+    {id:'ADM/2024/007',name:'Adeleke, David',cls:'SS 1A',parentPhone:'08067890123',gender:'M',fee_status:'paid',fee_amount:55000},
+    {id:'ADM/2024/008',name:'Nwosu, Gift',cls:'JSS 1A',parentPhone:'08078901234',gender:'F',fee_status:'partial',fee_amount:27500}
+  ]);
+  DB.set('results',{
+    '2024/2025|2nd Term|JSS 2B|Mathematics':{'ADM/2024/001':{ca:35,exam:52,submittedBy:'STF/001'},'ADM/2024/002':{ca:28,exam:39,submittedBy:'STF/001'},'ADM/2024/003':{ca:22,exam:19,submittedBy:'STF/001'},'ADM/2024/004':{ca:31,exam:44,submittedBy:'STF/001'},'ADM/2024/005':{ca:30,exam:40,submittedBy:'STF/001'}},
+    '2024/2025|2nd Term|JSS 2B|English Language':{'ADM/2024/001':{ca:33,exam:48,submittedBy:'STF/002'},'ADM/2024/002':{ca:25,exam:35,submittedBy:'STF/002'},'ADM/2024/003':{ca:20,exam:30,submittedBy:'STF/002'},'ADM/2024/004':{ca:36,exam:50,submittedBy:'STF/002'},'ADM/2024/005':{ca:29,exam:42,submittedBy:'STF/002'}},
+    '2024/2025|2nd Term|JSS 2B|Basic Science':{'ADM/2024/001':{ca:38,exam:55,submittedBy:'STF/003'},'ADM/2024/002':{ca:30,exam:42,submittedBy:'STF/003'},'ADM/2024/003':{ca:18,exam:22,submittedBy:'STF/003'},'ADM/2024/004':{ca:34,exam:48,submittedBy:'STF/003'},'ADM/2024/005':{ca:32,exam:45,submittedBy:'STF/003'}}
+  });
+  DB.set('psychomotor',{
+    'ADM/2024/001|2024/2025|2nd Term':{neatness:4,punctuality:5,creativity:4,sports:3,conduct:5,formTeacherRemark:'An excellent student. Keep it up!',principalRemark:'Outstanding performance. Well done.'},
+    'ADM/2024/002|2024/2025|2nd Term':{neatness:3,punctuality:4,creativity:3,sports:5,conduct:4,formTeacherRemark:'Good effort. Improve on academics.',principalRemark:'Keep working hard.'},
+    'ADM/2024/003|2024/2025|2nd Term':{neatness:3,punctuality:3,creativity:3,sports:3,conduct:4,formTeacherRemark:'Needs more dedication.',principalRemark:'You can do better. We believe in you.'}
+  });
+  DB.set('approvals',{});DB.set('submissions',{});DB.set('rejections',{});DB.set('audit_log',[]);
+  DB.set('seeded',true);
+}
+
+// Initialize demo data on page load
+seedData();
+console.log('Demo data seeded. Teachers:', DB.get('teachers'));
+
+// ═══ AUDIT LOG ═══
+function writeAudit(action,entity,details=''){
+  const log=DB.getOr('audit_log',[]);
+  const entry={id:Date.now(),timestamp:new Date().toISOString(),actor:currentUser?`${currentUser.name} (${currentUser.role})`:'System',actorId:currentUser?(currentUser.teacherId||currentUser.studentId||'admin'):'system',action,entity,details};
+  log.unshift(entry);
+  if(log.length>5000)log.splice(5000);
+  DB.set('audit_log',log);
+  SUPA.insert('audit_logs',entry);
+}
+
+// ═══ OTP LAYER (replace simulateSendOTP/simulateVerifyOTP with real API calls) ═══
+let _otpStore={};
+async function simulateSendOTP(phone){
+  const code=Math.floor(100000+Math.random()*900000).toString();
+  _otpStore[phone]={code,expires:Date.now()+10*60*1000};
+  console.log(`[OTP DEMO] ${phone}: ${code}`);
+  await new Promise(r=>setTimeout(r,900));
+  return code;
+}
+function simulateVerifyOTP(phone,code){
+  const s=_otpStore[phone];
+  if(!s)return false;
+  if(Date.now()>s.expires){delete _otpStore[phone];return false;}
+  if(s.code!==code)return false;
+  delete _otpStore[phone];return true;
+}
+
+// ═══ GRADING ═══
+function getGrade(t){
+  if(t>=75)return{label:'A1',cls:'g-a1',remark:'Excellent'};
+  if(t>=70)return{label:'B2',cls:'g-b2',remark:'Very Good'};
+  if(t>=65)return{label:'B3',cls:'g-b3',remark:'Good'};
+  if(t>=60)return{label:'C4',cls:'g-c4',remark:'Credit'};
+  if(t>=55)return{label:'C5',cls:'g-c5',remark:'Credit'};
+  if(t>=50)return{label:'C6',cls:'g-c6',remark:'Credit'};
+  if(t>=45)return{label:'D7',cls:'g-d7',remark:'Pass'};
+  if(t>=40)return{label:'E8',cls:'g-e8',remark:'Pass'};
+  return{label:'F9',cls:'g-f9',remark:'Fail'};
+}
+function ratingLabel(n){return['','Poor','Fair','Good','Very Good','Excellent'][n]||'—';}
+
+// ═══ AUTH ═══
+let currentUser=null,_pendingAdm=null,_pendingTeacherPhone=null;
+
+function setLoginTab(tab){
+  document.querySelectorAll('.login-tab').forEach((t,i)=>t.classList.toggle('active',['admin','teacher','student'][i]===tab));
+  ['loginAdmin','loginTeacher','loginStudent'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('login'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+}
+
+async function loginAdmin(){
+  const u=document.getElementById('adminUser').value.trim();
+  const p=document.getElementById('adminPass').value.trim();
+  const btn=document.getElementById('btnAdminLogin');
+  const creds=DB.getOr('admin_creds',{username:ADMIN_USERNAME,password:ADMIN_PASSWORD});
+  if(u===creds.username&&p===creds.password){
+    btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Signing in…';
+    await new Promise(r=>setTimeout(r,500));
+    currentUser={role:'admin',name:'Administrator'};
+    writeAudit('login','System','Admin login successful');
+    await pullSupabaseData();
+    loadApp();
+  }else{showToast('Invalid username or password','error');document.getElementById('adminPass').value='';}
+  btn.disabled=false;btn.innerHTML='Sign in as Administrator';
+}
+
+async function sendTeacherOTP(){
+  const raw=document.getElementById('teacherPhone').value.trim();
+  console.log('Teacher login attempt with phone:', raw);
+  if(!raw||raw.length<10){showToast('Enter a valid WhatsApp number','error');return;}
+  const teachers=DB.getOr('teachers',[]);
+  console.log('Available teachers:', teachers);
+  const teacher=teachers.find(t=>{const tp=t.phone.replace(/^0/,'');const ip=raw.replace(/^0/,'');return tp===ip||t.phone===raw;});
+  console.log('Found teacher:', teacher);
+  if(!teacher){showToast('Number not registered. Contact admin.','error');return;}
+  const btn=document.getElementById('btnTeacherOTP');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Sending…';
+  _pendingTeacherPhone=raw;
+  const code=await simulateSendOTP(raw);
+  document.getElementById('teacherOTPMsg').innerHTML=`
+    <div style="margin-bottom: 12px;">
+      <strong>OTP sent to +234${raw.replace(/^0/,'')}</strong>
+    </div>
+    <div class="otp-display-card">
+      <div class="otp-display-label">Demo OTP Code:</div>
+      <div class="otp-display-code">${code}</div>
+      <button class="otp-copy-btn" onclick="copyOTPCopy('${code}', this)">📋 Copy</button>
+    </div>
+    <div style="margin-top: 8px; font-size: 11px; opacity: 0.8;">Expires in 10 minutes</div>
+  `;
+  document.getElementById('teacherStep1').style.display='none';
+  document.getElementById('teacherStep2').style.display='block';
+  document.getElementById('totp0').focus();
+  btn.disabled=false;btn.innerHTML='Send WhatsApp OTP';
+}
+
+async function verifyTeacherOTP(){
+  const otp=[0,1,2,3,4,5].map(i=>document.getElementById('totp'+i).value).join('');
+  if(otp.length<6){showToast('Enter all 6 digits','error');return;}
+  const btn=document.getElementById('btnTeacherVerify');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Verifying…';
+  await new Promise(r=>setTimeout(r,600));
+  const valid=simulateVerifyOTP(_pendingTeacherPhone,otp);
+  if(valid){
+    const teachers=DB.getOr('teachers',[]);
+    const t=teachers.find(t=>{const tp=t.phone.replace(/^0/,'');const ip=_pendingTeacherPhone.replace(/^0/,'');return tp===ip||t.phone===_pendingTeacherPhone;});
+    currentUser={role:'teacher',name:t.name,teacherId:t.id,teacher:t};
+    writeAudit('login','Teacher',`${t.name} (${t.id}) logged in via WhatsApp OTP`);
+    loadApp();
+  }else{
+    showToast('Invalid or expired OTP','error');
+    [0,1,2,3,4,5].forEach(i=>document.getElementById('totp'+i).value='');
+    document.getElementById('totp0').focus();
+  }
+  btn.disabled=false;btn.innerHTML='Verify & Sign In';
+}
+
+function resetTeacherStep(){
+  document.getElementById('teacherStep1').style.display='block';
+  document.getElementById('teacherStep2').style.display='none';
+  document.getElementById('teacherPhone').value='';
+  [0,1,2,3,4,5].forEach(i=>document.getElementById('totp'+i).value='');
+  _pendingTeacherPhone=null;
+}
+
+async function sendWhatsappOTP(){
+  const adm=document.getElementById('admNum').value.trim();
+  if(!adm){showToast('Enter admission number','error');return;}
+  const students=DB.getOr('students',[]);
+  const s=students.find(s=>s.id.toLowerCase()===adm.toLowerCase());
+  if(!s){showToast('Admission number not found. Contact admin.','error');return;}
+  const btn=document.getElementById('btnSendOTP');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Sending…';
+  _pendingAdm=s.id;
+  const code=await simulateSendOTP(s.parentPhone);
+  const masked=s.parentPhone.slice(0,-4).replace(/\d/g,'•')+s.parentPhone.slice(-4);
+  document.getElementById('waOTPMsg').innerHTML=`
+    <div style="margin-bottom: 12px;">
+      <strong>OTP sent to ${masked}</strong>
+    </div>
+    <div class="otp-display-card">
+      <div class="otp-display-label">Demo OTP Code:</div>
+      <div class="otp-display-code">${code}</div>
+      <button class="otp-copy-btn" onclick="copyOTPCopy('${code}', this)">📋 Copy</button>
+    </div>
+    <div style="margin-top: 8px; font-size: 11px; opacity: 0.8;">Expires in 10 minutes</div>
+  `;
+  document.getElementById('waStep1').style.display='none';
+  document.getElementById('waStep2').style.display='block';
+  document.getElementById('otp0').focus();
+  btn.disabled=false;
+}
+
+async function verifyOTP(){
+  const otp=[0,1,2,3,4,5].map(i=>document.getElementById('otp'+i).value).join('');
+  if(otp.length<6){showToast('Enter all 6 digits','error');return;}
+  const btn=document.getElementById('btnVerifyOTP');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div> Verifying…';
+  await new Promise(r=>setTimeout(r,600));
+  const s=DB.getOr('students',[]).find(s=>s.id===_pendingAdm);
+  const valid=simulateVerifyOTP(s.parentPhone,otp);
+  if(valid){
+    currentUser={role:'student',name:s.name,studentId:s.id,student:s};
+    writeAudit('login','Student/Parent',`Parent login for ${s.name} (${s.id})`);
+    loadApp();
+  }else{
+    showToast('Invalid or expired OTP','error');
+    [0,1,2,3,4,5].forEach(i=>document.getElementById('otp'+i).value='');
+    document.getElementById('otp0').focus();
+  }
+  btn.disabled=false;btn.innerHTML='Verify & view results';
+}
+
+function resetStudentStep(){document.getElementById('waStep1').style.display='block';document.getElementById('waStep2').style.display='none';document.getElementById('admNum').value='';[0,1,2,3,4,5].forEach(i=>document.getElementById('otp'+i).value='');_pendingAdm=null;}
+function otpNext(prefix,i){const v=document.getElementById(prefix+i).value;if(v&&i<5)document.getElementById(prefix+(i+1)).focus();if(i===5&&v){if(prefix==='otp')verifyOTP();else verifyTeacherOTP();}}
+
+function handleOTPPaste(event, prefix){
+  event.preventDefault();
+  const pastedData = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+  const digits = pastedData.split('');
+  
+  digits.forEach((digit, index) => {
+    if (index < 6) {
+      const input = document.getElementById(prefix + index);
+      if (input) {
+        input.value = digit;
+      }
+    }
+  });
+  
+  // Auto-verify if all 6 digits are pasted
+  if (digits.length === 6) {
+    setTimeout(() => {
+      if (prefix === 'otp') verifyOTP();
+      else verifyTeacherOTP();
+    }, 100);
+  } else if (digits.length > 0) {
+    // Focus on the next empty input
+    const nextEmpty = digits.findIndex((digit, index) => !digit);
+    if (nextEmpty >= 0 && nextEmpty < 6) {
+      document.getElementById(prefix + nextEmpty).focus();
+    }
+  }
+}
+
+function copyOTPCopy(code, button) {
+  navigator.clipboard.writeText(code).then(() => {
+    const originalText = button.innerHTML;
+    button.innerHTML = '✓ Copied!';
+    button.style.background = 'var(--accent2)';
+    
+    setTimeout(() => {
+      button.innerHTML = originalText;
+      button.style.background = 'var(--accent)';
+    }, 2000);
+    
+    showToast('OTP copied to clipboard ✓', 'success');
+  }).catch(err => {
+    // Fallback for older browsers
+    const textArea = document.createElement('textarea');
+    textArea.value = code;
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textArea);
+    
+    const originalText = button.innerHTML;
+    button.innerHTML = '✓ Copied!';
+    button.style.background = 'var(--accent2)';
+    
+    setTimeout(() => {
+      button.innerHTML = originalText;
+      button.style.background = 'var(--accent)';
+    }, 2000);
+    
+    showToast('OTP copied to clipboard ✓', 'success');
+  });
+}
+
+function loadApp(){
+  document.getElementById('loginWrapper').style.display='none';
+  document.getElementById('appHeader').style.display='flex';
+  document.getElementById('appShell').classList.add('visible');
+  document.getElementById('navAvatar').textContent=currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('navRoleBadge').textContent=currentUser.role.charAt(0).toUpperCase()+currentUser.role.slice(1);
+  renderSidebar();
+  if(currentUser.role==='admin')showPage('dashboard');
+  else if(currentUser.role==='teacher')showPage('teacher-entry');
+  else showPage('student-results');
+}
+
+function logout(){
+  writeAudit('logout','System',`${currentUser.name} logged out`);
+  currentUser=null;_pendingAdm=null;_pendingTeacherPhone=null;
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('appHeader').style.display='none';
+  document.getElementById('loginWrapper').style.display='flex';
+  resetStudentStep();resetTeacherStep();
+  document.getElementById('adminUser').value='';document.getElementById('adminPass').value='';
+  setLoginTab('admin');
+}
+
+// ═══ SUPABASE PULL ═══
+async function pullSupabaseData(){
+  if(!SUPA.ok())return;
+  try{
+    const stu=await SUPA.select('students',{limit:1000,order:'name'});
+    if(stu&&stu.length)DB.set('students',stu.map(s=>({id:s.admission_number||s.id,name:s.name,cls:s.class_name||s.class||'',gender:s.gender||'',parentPhone:s.parent_whatsapp||s.parent_phone||'',fee_status:s.fee_status||'unpaid',fee_amount:s.fee_amount_paid||0})));
+    const tch=await SUPA.select('teachers',{limit:20});
+    if(tch&&tch.length)DB.set('teachers',tch);
+    const res=await SUPA.select('results',{limit:100000});
+    if(res&&res.length){const rMap={};res.forEach(r=>{const key=`${r.session}|${r.term}|${r.class_name}|${r.subject}`;if(!rMap[key])rMap[key]={};rMap[key][r.student_id]={ca:r.ca_score,exam:r.exam_score,submittedBy:r.submitted_by};});DB.set('results',rMap);}
+    const app=await SUPA.select('result_approvals');
+    if(app&&app.length){const aMap={};app.forEach(a=>aMap[a.key]=a.status);DB.set('approvals',aMap);}
+  }catch(e){console.error('Supabase pull:',e);}
+}
+
+// ═══ SIDEBAR ═══
+const SVG=(d,sz=16)=>`<svg width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const ICONS={
+  dashboard:'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10',
+  teachers:'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75',
+  students:'M12 2a5 5 0 100 10 5 5 0 000-10z M2 20a10 10 0 0120 0',
+  results:'M9 11l3 3L22 4 M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
+  entry:'M12 20h9 M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z',
+  report:'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8',
+  settings:'M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
+  view:'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 9a3 3 0 100 6 3 3 0 000-6z',
+  chart:'M18 20V10 M12 20V4 M6 20v-6',
+  audit:'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+  approval:'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0'
+};
+
+function navItem(label,icon,page){return`<div class="nav-item" id="nav-${page}" onclick="showPage('${page}')">${SVG(ICONS[icon])} ${label}</div>`;}
+
+function renderSidebar(){
+  const school=DB.getOr('school',{name:'Your School'});
+  const pending=Object.entries(DB.getOr('submissions',{})).filter(([k])=>{const a=DB.getOr('approvals',{})[k];return!a||a==='pending';}).length;
+  let html=`<div class="sidebar-section"><div style="font-size:13px;font-weight:600;padding:0 .5rem .75rem;border-bottom:1px solid var(--paper3);margin-bottom:.5rem;color:var(--ink)">${school.name}</div>`;
+  if(currentUser.role==='admin'){
+    html+=`<div class="sidebar-section-label">Overview</div>
+      ${navItem('Dashboard','dashboard','dashboard')}
+      ${navItem('Analytics','chart','analytics')}
+      <div class="sidebar-section-label" style="margin-top:.75rem">Manage</div>
+      ${navItem('Teachers','teachers','admin-teachers')}
+      ${navItem('Students','students','admin-students')}
+      ${navItem('All Results','results','admin-results')}
+      <div class="nav-item" id="nav-admin-approval" onclick="showPage('admin-approval')" style="position:relative">
+        ${SVG(ICONS.approval)} Approvals
+        ${pending>0?`<span style="margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center">${pending}</span>`:''}
+      </div>
+      <div class="sidebar-section-label" style="margin-top:.75rem">System</div>
+      ${navItem('Audit Log','audit','admin-audit')}
+      ${navItem('Settings','settings','admin-settings')}`;
+  }else if(currentUser.role==='teacher'){
+    html+=`<div class="sidebar-section-label">My work</div>
+      ${navItem('Enter Results','entry','teacher-entry')}
+      ${navItem('My Subjects','results','teacher-subjects')}
+      ${navItem('Broadsheet','report','teacher-broadsheet')}`;
+  }else{
+    html+=`<div class="sidebar-section-label">My results</div>
+      ${navItem('View Results','view','student-results')}
+      ${navItem('Report Card','report','student-report')}`;
+  }
+  html+='</div>';
+  document.getElementById('sidebarContent').innerHTML=html;
+  document.getElementById('sidebarUser').innerHTML=`<strong>${currentUser.name}</strong>${currentUser.role}`;
+}
+
+function showPage(name){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nav=document.getElementById('nav-'+name);if(nav)nav.classList.add('active');
+  document.getElementById('mainContent').innerHTML=`<div class="page active" id="page-${name}">${renderPage(name)}</div>`;
+}
+
+// ═══ TEACHER PAGES ═══
+function renderTeacherEntry(){
+  const teacher=currentUser.teacher;
+  const classes=DB.getOr('classes',[]);
+  const subjects=DB.getOr('subjects',[]);
+  const results=DB.getOr('results',{});
+  const currentTerm=DB.getOr('school',{}).currentTerm||'2nd Term';
+  const currentSession=DB.getOr('school',{}).session||'2024/2025';
+  
+  return`<div class="page-header"><h1 class="page-title">Enter Results</h1>
+    <div class="page-sub">${teacher.name} · ${teacher.id}</div>
+  </div>
+  <div class="form-card">
+    <div class="form-group"><label>Select Class</label>
+      <select id="entry-class" onchange="updateEntrySubjects()">
+        <option value="">Choose class...</option>
+        ${teacher.classes.map(c=>`<option value="${c}">${c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>Select Subject</label>
+      <select id="entry-subject" onchange="loadEntryStudents()">
+        <option value="">Choose subject...</option>
+      </select>
+    </div>
+    <div id="entry-students" style="margin-top:1rem;"></div>
+  </div>`;
+}
+
+function renderTeacherSubjects(){
+  const teacher=currentUser.teacher;
+  const results=DB.getOr('results',{});
+  const approvals=DB.getOr('approvals',{});
+  const school=DB.getOr('school',{});
+  
+  return`<div class="page-header"><h1 class="page-title">My Subjects</h1>
+    <div class="page-sub">${teacher.name} · ${teacher.id}</div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr);gap:1rem">
+    ${teacher.subjects.map(subject=>{
+      const subjectResults=Object.entries(results).filter(([k])=>k.includes(subject));
+      const pending=subjectResults.filter(([k])=>!approvals[k]||approvals[k]==='pending').length;
+      return`<div class="table-card">
+        <div class="table-card-header">
+          <span class="table-card-title">${subject}</span>
+          <span style="font-size:12px;color:var(--ink3)">${pending} pending</span>
+        </div>
+        <div style="padding:1rem">
+          ${teacher.classes.map(cls=>{
+            const key=`${school.session}|${school.currentTerm}|${cls}|${subject}`;
+            const status=approvals[key]||'pending';
+            return`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px">
+              <span>${cls}</span>
+              <span style="padding:2px 8px;border-radius:4px;font-size:11px;background:${
+                status==='approved'?'var(--accent-light)':status==='rejected'?'var(--red-light)':'var(--amber-light)'
+              };color:${
+                status==='approved'?'var(--accent)':status==='rejected'?'var(--red)':'var(--amber)'
+              }">${status}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderTeacherBroadsheet(){
+  const teacher=currentUser.teacher;
+  const school=DB.getOr('school',{});
+  const results=DB.getOr('results',{});
+  const approvals=DB.getOr('approvals',{});
+  const students=DB.getOr('students',[]);
+  
+  return`<div class="page-header"><h1 class="page-title">Broadsheet</h1>
+    <div class="page-sub">${teacher.name} · ${teacher.id}</div>
+  </div>
+  <div class="form-card">
+    <div style="display:flex;gap:1rem;align-items:end">
+      <div class="form-group" style="flex:1"><label>Class</label>
+        <select id="broadsheet-class">${teacher.classes.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div>
+      <div class="form-group" style="flex:1"><label>Subject</label>
+        <select id="broadsheet-subject">${teacher.subjects.map(s=>`<option value="${s}">${s}</option>`).join('')}</select></div>
+      <button class="btn btn-primary" onclick="generateBroadsheet()">Generate</button>
+    </div>
+    <div id="broadsheet-output" style="margin-top:1rem;"></div>
+  </div>`;
+}
+
+function renderStudentResults(){
+  const student=currentUser.student;
+  const school=DB.getOr('school',{});
+  const results=DB.getOr('results',{});
+  const approvals=DB.getOr('approvals',{});
+  const psychomotor=DB.getOr('psychomotor',{});
+  
+  const studentResults={};
+  Object.entries(results).forEach(([key,val])=>{
+    if(approvals[key]==='approved' && val[student.id]){
+      const [,session,term,cls,subject]=key.split('|');
+      if(!studentResults[session])studentResults[session]={};
+      if(!studentResults[session][term])studentResults[session][term]={};
+      studentResults[session][term][subject]=val[student.id];
+    }
+  });
+  
+  return`<div class="page-header"><h1 class="page-title">My Results</h1>
+    <div class="page-sub">${student.name} (${student.id}) · ${student.cls}</div>
+  </div>
+  ${Object.entries(studentResults).length===0?'<div class="alert alert-info">No results available yet.</div>':
+    Object.entries(studentResults).map(([session,terms])=>
+      `<div class="table-card">
+        <div class="table-card-header"><span class="table-card-title">${session}</span></div>
+        ${Object.entries(terms).map(([term,subjects])=>
+          `<div style="padding:1rem">
+            <h4 style="margin-bottom:1rem;color:var(--ink)">${term}</h4>
+            <table>
+              <thead><tr><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th></tr></thead>
+              <tbody>
+                ${Object.entries(subjects).map(([subject,scores])=>{
+                  const total=scores.ca+scores.exam;
+                  const grade=getGrade(total);
+                  return`<tr>
+                    <td>${subject}</td><td>${scores.ca}</td><td>${scores.exam}</td>
+                    <td><strong>${total}</strong></td>
+                    <td><span class="grade ${grade.cls}">${grade.label}</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`
+        ).join('')}
+      </div>`
+    ).join('')
+  }`;
+}
+
+function renderStudentReport(){
+  const student=currentUser.student;
+  const school=DB.getOr('school',{});
+  const results=DB.getOr('results',{});
+  const approvals=DB.getOr('approvals',{});
+  const psychomotor=DB.getOr('psychomotor',{});
+  
+  return`<div class="page-header"><h1 class="page-title">Report Card</h1>
+    <div class="page-sub">${student.name} (${student.id}) · ${student.cls}</div>
+  </div>
+  <div class="table-card">
+    <div class="table-card-header">
+      <span class="table-card-title">Academic Report</span>
+      <button class="btn btn-primary btn-sm" onclick="downloadReportCard()">Download PDF</button>
+    </div>
+    <div style="padding:1rem;text-align:center">
+      <p style="color:var(--ink3)">Report card generation coming soon...</p>
+    </div>
+  </div>`;
+}
+
+// ═══ PAGE ROUTER ═══
+function renderPage(name){
+  const pages={dashboard:renderAdminDashboard,analytics:renderAnalytics,'admin-teachers':renderAdminTeachers,'admin-students':renderAdminStudents,'admin-results':renderAdminResults,'admin-approval':renderApprovalQueue,'admin-audit':renderAuditLog,'admin-settings':renderAdminSettings,'teacher-entry':renderTeacherEntry,'teacher-subjects':renderTeacherSubjects,'teacher-broadsheet':renderTeacherBroadsheet,'student-results':renderStudentResults,'student-report':renderStudentReport};
+  return(pages[name]||(() =>'<div class="page-header"><h1 class="page-title">Coming soon</h1></div>'))();
+}
+// ═══ ADMIN DASHBOARD ═══
+function renderAdminDashboard(){
+  const school=DB.getOr('school',{});const students=DB.getOr('students',[]);const teachers=DB.getOr('teachers',[]);const results=DB.getOr('results',{});const submissions=DB.getOr('submissions',{});const approvals=DB.getOr('approvals',{});
+  const pending=Object.keys(submissions).filter(k=>!approvals[k]||approvals[k]==='pending').length;
+  const approved=Object.values(approvals).filter(v=>v==='approved').length;
+  const paid=students.filter(s=>s.fee_status==='paid').length;
+  const recentLog=DB.getOr('audit_log',[]).slice(0,8);
+  return`<div class="page-header"><h1 class="page-title">Dashboard</h1>
+    <div class="page-sub">${school.name||'Your School'} · ${school.currentTerm||'—'} · ${school.session||'—'}</div>
+    ${!SUPA.ok()?`<div class="alert alert-warning" style="margin-top:1rem"><span>⚠</span><span><strong>Not connected to Supabase.</strong> Edit SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script, then reload. Running in demo/offline mode.</span></div>`:''}
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card accent"><div class="stat-val">${students.length}</div><div class="stat-lbl">Students</div></div>
+    <div class="stat-card"><div class="stat-val">${teachers.length}</div><div class="stat-lbl">Teachers</div></div>
+    <div class="stat-card"><div class="stat-val">${Object.keys(results).length}</div><div class="stat-lbl">Result sets</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">${pending}</div><div class="stat-lbl">Pending approval</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${approved}</div><div class="stat-lbl">Approved</div></div>
+    <div class="stat-card"><div class="stat-val">${paid}</div><div class="stat-lbl">Fees paid</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+    <div class="table-card">
+      <div class="table-card-header"><span class="table-card-title">Pending approvals</span><button class="btn btn-primary btn-sm" onclick="showPage('admin-approval')">View all</button></div>
+      ${pending===0?'<div style="padding:1.5rem;text-align:center;color:var(--ink3);font-size:13px">All results reviewed ✓</div>':
+      `<table><thead><tr><th>Class</th><th>Subject</th><th>Term</th></tr></thead><tbody>
+      ${Object.keys(submissions).filter(k=>!approvals[k]||approvals[k]==='pending').slice(0,6).map(k=>{const[,tm,cls,subj]=k.split('|');return`<tr><td><strong>${cls}</strong></td><td>${subj}</td><td style="color:var(--ink3)">${tm}</td></tr>`;}).join('')}</tbody></table>`}
+    </div>
+    <div class="table-card">
+      <div class="table-card-header"><span class="table-card-title">Recent activity</span><button class="btn btn-secondary btn-sm" onclick="showPage('admin-audit')">Full log</button></div>
+      ${recentLog.length===0?'<div style="padding:1.5rem;text-align:center;color:var(--ink3);font-size:13px">No activity yet</div>':
+      `<div>${recentLog.map(e=>{const d=new Date(e.timestamp);const pc={create:'create',update:'update',delete:'delete',approve:'approve',reject:'reject',login:'login',logout:'login'}[e.action]||'login';return`<div style="border-bottom:1px solid var(--paper2);padding:8px 14px;font-size:12px;display:flex;gap:8px;align-items:center"><span class="audit-pill ${pc}">${e.action}</span><span style="flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.details||e.entity}</span><span style="color:var(--ink3);font-size:11px;white-space:nowrap">${d.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})}</span></div>`;}).join('')}</div>`}
+    </div>
+  </div>`;
+}
+
+// ═══ ANALYTICS ═══
+function renderAnalytics(){
+  const results=DB.getOr('results',{});const students=DB.getOr('students',[]);const approvals=DB.getOr('approvals',{});
+  const allScores=[];
+  Object.entries(results).filter(([k])=>approvals[k]==='approved').forEach(([,val])=>{Object.values(val).forEach(r=>{if(r.ca!==undefined&&r.exam!==undefined)allScores.push(r.ca+r.exam);});});
+  const avg=allScores.length?Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length):0;
+  const pass=allScores.filter(s=>s>=40).length;
+  const gradesDist={A1:0,B2:0,B3:0,C4:0,C5:0,C6:0,D7:0,E8:0,F9:0};
+  allScores.forEach(s=>{const g=getGrade(s).label;gradesDist[g]=(gradesDist[g]||0)+1;});
+  const feeStats={paid:0,partial:0,unpaid:0};students.forEach(s=>{feeStats[s.fee_status]=(feeStats[s.fee_status]||0)+1;});
+  return`<div class="page-header"><h1 class="page-title">Analytics</h1><div class="page-sub">Performance overview across all approved results</div></div>
+  <div class="stat-grid">
+    <div class="stat-card accent"><div class="stat-val">${avg}%</div><div class="stat-lbl">School average</div></div>
+    <div class="stat-card"><div class="stat-val">${allScores.length}</div><div class="stat-lbl">Score entries</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${pass}</div><div class="stat-lbl">Passed (≥40)</div></div>
+    <div class="stat-card"><div class="stat-val" style="color:var(--red)">${allScores.length-pass}</div><div class="stat-lbl">Failed (&lt;40)</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+    <div class="table-card"><div class="table-card-header"><span class="table-card-title">Grade distribution</span></div><div style="padding:1.25rem">
+      ${Object.entries(gradesDist).map(([g,n])=>{const pct=allScores.length?Math.round(n/allScores.length*100):0;return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span class="grade g-${g.toLowerCase()}" style="width:34px">${g}</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${pct}%"></div></div><span style="font-size:12px;color:var(--ink3);min-width:60px">${n} (${pct}%)</span></div>`;}).join('')}
+    </div></div>
+    <div class="table-card"><div class="table-card-header"><span class="table-card-title">Fee payment status</span></div><div style="padding:1.25rem">
+      ${[['paid','Fully Paid','#14532d','#dcfce7'],['partial','Partial','#713f12','#fef9c3'],['unpaid','Unpaid','#7f1d1d','#fee2e2']].map(([k,lbl,c,bg])=>{const n=feeStats[k]||0;const pct=students.length?Math.round(n/students.length*100):0;return`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="font-size:12px;font-weight:600;color:${c};background:${bg};padding:2px 10px;border-radius:20px;min-width:90px;text-align:center">${lbl}</span><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${pct}%;background:${c}"></div></div><span style="font-size:12px;color:var(--ink3)">${n} (${pct}%)</span></div>`;}).join('')}
+    </div></div>
+  </div>`;
+}
+
+// ═══ ADMIN TEACHERS ═══
+function renderAdminTeachers(){
+  const teachers=DB.getOr('teachers',[]);const search=window._teacherSearch||'';
+  const filtered=teachers.filter(t=>!search||t.name.toLowerCase().includes(search.toLowerCase())||t.id.toLowerCase().includes(search.toLowerCase()));
+  return`<div class="page-header"><h1 class="page-title">Teachers</h1>
+    <div class="page-sub">${teachers.length} / 20 teachers registered</div>
+    <div class="page-actions">
+      <input class="search-bar" placeholder="Search name or staff ID…" value="${search}" oninput="window._teacherSearch=this.value;showPage('admin-teachers')">
+      <button class="btn btn-primary" onclick="openAddTeacher()">+ Add teacher</button>
+      <button class="btn btn-secondary" onclick="syncTeachersFromSupabase()">↻ Sync Supabase</button>
+    </div></div>
+  <div class="table-card"><table>
+    <thead><tr><th>Staff ID</th><th>Name</th><th>WhatsApp</th><th>Subjects</th><th>Classes</th><th></th></tr></thead>
+    <tbody>${filtered.length?filtered.map(t=>`<tr>
+      <td style="font-size:12px;color:var(--ink3)">${t.id}</td>
+      <td><strong>${t.name}</strong></td>
+      <td style="font-size:12px">${t.phone}</td>
+      <td style="font-size:12px">${(t.subjects||[]).join(', ')}</td>
+      <td style="font-size:12px">${(t.classes||[]).join(', ')}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" onclick="openEditTeacher(${teachers.indexOf(t)})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${teachers.indexOf(t)})">Remove</button>
+      </td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--ink3)">No teachers found.</td></tr>'}
+    </tbody></table></div>`;
+}
+
+function teacherFormHTML(t={}){
+  const classes=DB.getOr('classes',[]);const subjects=DB.getOr('subjects',[]);
+  return`<div class="form-grid">
+    <div class="form-group"><label>Full name</label><input type="text" id="nt-name" value="${t.name||''}" placeholder="Mrs. Adaeze Okonkwo"></div>
+    <div class="form-group"><label>Staff ID</label><input type="text" id="nt-id" value="${t.id||''}" placeholder="STF/004" ${t.id?'readonly style="opacity:.6"':''}></div>
+    <div class="form-group"><label>WhatsApp number (used for OTP login)</label><input type="text" id="nt-phone" value="${t.phone||''}" placeholder="08012345678"></div>
+    <div class="form-group"><label>Email (optional)</label><input type="text" id="nt-email" value="${t.email||''}" placeholder="teacher@school.ng"></div>
+  </div>
+  <div class="form-group" style="margin-top:12px"><label>Assigned subjects (Ctrl/Cmd+click to select multiple)</label>
+    <select id="nt-subjects" multiple style="height:120px">${subjects.map(s=>`<option ${(t.subjects||[]).includes(s)?'selected':''}>${s}</option>`).join('')}</select></div>
+  <div class="form-group" style="margin-top:12px"><label>Assigned classes (Ctrl/Cmd+click to select multiple)</label>
+    <select id="nt-classes" multiple style="height:100px">${classes.map(c=>`<option ${(t.classes||[]).includes(c)?'selected':''}>${c}</option>`).join('')}</select></div>`;
+}
+
+function openAddTeacher(){
+  const teachers=DB.getOr('teachers',[]);
+  if(teachers.length>=20){showToast('Maximum 20 teachers reached','error');return;}
+  document.getElementById('modalTitle').textContent='Add teacher';
+  document.getElementById('modalBody').innerHTML=teacherFormHTML();
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTeacher(-1)">Save teacher</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditTeacher(i){
+  const t=DB.getOr('teachers',[])[i];
+  document.getElementById('modalTitle').textContent='Edit teacher';
+  document.getElementById('modalBody').innerHTML=teacherFormHTML(t);
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTeacher(${i})">Save changes</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function saveTeacher(editIdx){
+  const name=document.getElementById('nt-name').value.trim();const id=document.getElementById('nt-id').value.trim();const phone=document.getElementById('nt-phone').value.trim();const email=document.getElementById('nt-email').value.trim();
+  if(!name||!id||!phone){showToast('Name, Staff ID and phone are required','error');return;}
+  const teachers=DB.getOr('teachers',[]);
+  if(editIdx===-1&&teachers.find(t=>t.id===id)){showToast('Staff ID already exists','error');return;}
+  const subjects=[...document.getElementById('nt-subjects').selectedOptions].map(o=>o.value);
+  const classes=[...document.getElementById('nt-classes').selectedOptions].map(o=>o.value);
+  const teacher={id,name,phone,email,subjects,classes};
+  if(editIdx>=0)teachers[editIdx]=teacher;else teachers.push(teacher);
+  DB.set('teachers',teachers);SUPA.upsert('teachers',teacher);
+  writeAudit(editIdx>=0?'update':'create','Teacher',`${editIdx>=0?'Updated':'Added'} ${name} (${id}), phone:${phone}`);
+  closeModal();showPage('admin-teachers');showToast(`Teacher ${editIdx>=0?'updated':'added'} ✓`);
+}
+
+function deleteTeacher(i){const t=DB.getOr('teachers',[])[i];if(!confirm(`Remove teacher ${t.name}?`))return;const teachers=DB.getOr('teachers',[]);writeAudit('delete','Teacher',`Removed ${t.name} (${t.id})`);teachers.splice(i,1);DB.set('teachers',teachers);showPage('admin-teachers');}
+
+async function syncTeachersFromSupabase(){
+  if(!SUPA.ok()){showToast('Supabase not configured','error');return;}
+  showToast('Syncing teachers…','info');
+  const data=await SUPA.select('teachers',{limit:20});
+  if(data){DB.set('teachers',data);writeAudit('update','Teachers',`Synced ${data.length} teachers from Supabase`);showPage('admin-teachers');showToast(`Synced ${data.length} teachers ✓`);}
+  else showToast('Sync failed','error');
+}
+
+// ═══ ADMIN STUDENTS ═══
+function renderAdminStudents(){
+  const students=DB.getOr('students',[]);const classes=DB.getOr('classes',[]);
+  const search=window._studentSearch||'';const filterCls=window._studentFilterCls||'';
+  let filtered=students;
+  if(search)filtered=filtered.filter(s=>s.name.toLowerCase().includes(search.toLowerCase())||s.id.toLowerCase().includes(search.toLowerCase()));
+  if(filterCls)filtered=filtered.filter(s=>s.cls===filterCls);
+  return`<div class="page-header"><h1 class="page-title">Students</h1>
+    <div class="page-sub">${students.length} / 1,000 students registered</div>
+    <div class="page-actions">
+      <input class="search-bar" placeholder="Search name or admission no…" value="${search}" oninput="window._studentSearch=this.value;showPage('admin-students')">
+      <select onchange="window._studentFilterCls=this.value;showPage('admin-students')" style="padding:8px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;background:var(--paper)">
+        <option value="">All classes</option>${classes.map(c=>`<option ${c===filterCls?'selected':''}>${c}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary" onclick="openAddStudent()">+ Add student</button>
+      <button class="btn btn-secondary" onclick="syncStudentsFromSupabase()">↻ Sync Supabase</button>
+    </div></div>
+  <div class="table-card"><table>
+    <thead><tr><th>Adm. No.</th><th>Name</th><th>Class</th><th>Gender</th><th>Parent WhatsApp</th><th>Fee status</th><th></th></tr></thead>
+    <tbody>${filtered.length?filtered.map(s=>`<tr>
+      <td style="font-size:12px;color:var(--ink3)">${s.id}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.cls}</td>
+      <td>${s.gender==='M'?'Male':'Female'}</td>
+      <td style="font-size:12px">${s.parentPhone}</td>
+      <td><span class="${s.fee_status==='paid'?'fee-paid':s.fee_status==='partial'?'fee-partial':'fee-unpaid'}">${s.fee_status}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" onclick="openEditStudent(${students.indexOf(s)})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent(${students.indexOf(s)})">Remove</button>
+      </td></tr>`).join(''):'<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--ink3)">No students match filter.</td></tr>'}
+    </tbody></table></div>`;
+}
+
+function studentFormHTML(s={}){
+  const classes=DB.getOr('classes',[]);
+  return`<div class="form-grid">
+    <div class="form-group"><label>Full name (Surname first)</label><input type="text" id="ns-name" value="${s.name||''}" placeholder="Okonkwo, Chidi"></div>
+    <div class="form-group"><label>Admission number</label><input type="text" id="ns-id" value="${s.id||''}" placeholder="ADM/2024/009" ${s.id?'readonly style="opacity:.6"':''}></div>
+    <div class="form-group"><label>Class</label><select id="ns-cls">${classes.map(c=>`<option ${c===s.cls?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Gender</label><select id="ns-gender"><option value="M" ${s.gender==='M'?'selected':''}>Male</option><option value="F" ${s.gender==='F'?'selected':''}>Female</option></select></div>
+    <div class="form-group"><label>Parent WhatsApp number (OTP verification point)</label><input type="text" id="ns-phone" value="${s.parentPhone||''}" placeholder="08012345678"></div>
+    <div class="form-group"><label>Fee status</label><select id="ns-fee"><option value="unpaid" ${s.fee_status==='unpaid'?'selected':''}>Unpaid</option><option value="partial" ${s.fee_status==='partial'?'selected':''}>Partial</option><option value="paid" ${s.fee_status==='paid'?'selected':''}>Paid</option></select></div>
+  </div>`;
+}
+
+function openAddStudent(){
+  if(DB.getOr('students',[]).length>=1000){showToast('Maximum 1,000 students reached','error');return;}
+  document.getElementById('modalTitle').textContent='Add student';
+  document.getElementById('modalBody').innerHTML=studentFormHTML();
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveStudent(-1)">Save student</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function openEditStudent(i){
+  const s=DB.getOr('students',[])[i];
+  document.getElementById('modalTitle').textContent='Edit student';
+  document.getElementById('modalBody').innerHTML=studentFormHTML(s);
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveStudent(${i})">Save changes</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function saveStudent(editIdx){
+  const id=document.getElementById('ns-id').value.trim();const name=document.getElementById('ns-name').value.trim();const phone=document.getElementById('ns-phone').value.trim();
+  if(!id||!name||!phone){showToast('Fill all required fields','error');return;}
+  const students=DB.getOr('students',[]);
+  if(editIdx===-1&&students.find(s=>s.id===id)){showToast('Admission number already exists','error');return;}
+  const student={id,name,cls:document.getElementById('ns-cls').value,gender:document.getElementById('ns-gender').value,parentPhone:phone,fee_status:document.getElementById('ns-fee').value,fee_amount:0};
+  if(editIdx>=0)students[editIdx]=student;else students.push(student);
+  DB.set('students',students);
+  SUPA.upsert('students',{admission_number:id,name,class_name:student.cls,gender:student.gender,parent_whatsapp:phone,fee_status:student.fee_status});
+  writeAudit(editIdx>=0?'update':'create','Student',`${editIdx>=0?'Updated':'Added'} ${name} (${id}), class:${student.cls}, parent:${phone}`);
+  closeModal();showPage('admin-students');showToast(`Student ${editIdx>=0?'updated':'added'} ✓`);
+}
+
+function deleteStudent(i){const s=DB.getOr('students',[])[i];if(!confirm(`Remove ${s.name} and all their results?`))return;const students=DB.getOr('students',[]);writeAudit('delete','Student',`Removed ${s.name} (${s.id})`);students.splice(i,1);DB.set('students',students);showPage('admin-students');}
+
+async function syncStudentsFromSupabase(){
+  if(!SUPA.ok()){showToast('Supabase not configured','error');return;}
+  showToast('Syncing students…','info');
+  const data=await SUPA.select('students',{limit:1000,order:'name'});
+  if(!data){showToast('Sync failed','error');return;}
+  const mapped=data.map(s=>({id:s.admission_number||s.id,name:s.name,cls:s.class_name||s.class||'',gender:s.gender||'',parentPhone:s.parent_whatsapp||s.parent_phone||'',fee_status:s.fee_status||'unpaid',fee_amount:s.fee_amount_paid||0}));
+  DB.set('students',mapped);writeAudit('update','Students',`Synced ${mapped.length} students from Supabase`);showPage('admin-students');showToast(`Synced ${mapped.length} students ✓`);
+}
+
+// ═══ ADMIN RESULTS ═══
+function renderAdminResults(){
+  const results=DB.getOr('results',{});const approvals=DB.getOr('approvals',{});
+  return`<div class="page-header"><h1 class="page-title">All Results</h1><div class="page-sub">All result sets across all classes and terms</div></div>
+  <div class="table-card"><table>
+    <thead><tr><th>Session</th><th>Term</th><th>Class</th><th>Subject</th><th>Students</th><th>Avg.</th><th>Pass rate</th><th>Status</th></tr></thead>
+    <tbody>${Object.entries(results).map(([key,val])=>{
+      const[session,term,cls,subj]=key.split('|');const scores=Object.values(val).map(v=>v.ca+v.exam);const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;const pass=scores.filter(v=>v>=40).length;const pct=scores.length?Math.round(pass/scores.length*100):0;const status=approvals[key]||'pending';const badge=status==='approved'?'badge-green':status==='rejected'?'badge-red':'badge-amber';
+      return`<tr><td>${session}</td><td>${term}</td><td><strong>${cls}</strong></td><td>${subj}</td><td>${scores.length}</td><td><strong>${avg}%</strong></td><td><span class="badge ${pct>=70?'badge-green':pct>=50?'badge-amber':'badge-red'}">${pct}% passed</span></td><td><span class="badge ${badge}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td></tr>`;
+    }).join('')}${Object.keys(results).length===0?'<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--ink3)">No results yet.</td></tr>':''}
+    </tbody></table></div>`;
+}
+
+// ═══ APPROVAL QUEUE (Admin only — no HOD) ═══
+function renderApprovalQueue(){
+  const results=DB.getOr('results',{});const submissions=DB.getOr('submissions',{});const approvals=DB.getOr('approvals',{});const rejections=DB.getOr('rejections',{});
+  const queue=Object.entries(submissions);
+  return`<div class="page-header"><h1 class="page-title">Approval queue</h1>
+    <div class="page-sub">Only the Administrator can approve or reject results. Approved results become visible to students.</div></div>
+  ${queue.length===0?'<div class="alert alert-success"><span>✓</span><span>No pending submissions. All results reviewed.</span></div>':''}
+  <div class="table-card"><table>
+    <thead><tr><th>Class</th><th>Subject</th><th>Term</th><th>Submitted by</th><th>Students</th><th>Avg.</th><th>Status</th><th>Rejection note</th><th>Actions</th></tr></thead>
+    <tbody>${queue.length?queue.map(([key,sub])=>{
+      const[,term,cls,subj]=key.split('|');const val=results[key]||{};const scores=Object.values(val).map(v=>v.ca+v.exam);const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;const status=approvals[key]||'pending';const badge=status==='approved'?'badge-green':status==='rejected'?'badge-red':'badge-amber';
+      return`<tr><td><strong>${cls}</strong></td><td>${subj}</td><td>${term}</td><td style="font-size:12px">${sub.teacherName||'—'}</td><td>${scores.length}</td><td>${avg}%</td>
+        <td><span class="badge ${badge}">${status.charAt(0).toUpperCase()+status.slice(1)}</span></td>
+        <td style="font-size:12px;color:var(--red);max-width:150px">${rejections[key]||''}</td>
+        <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="previewResult('${key}')">Preview</button>
+          ${status!=='approved'?`<button class="btn btn-primary btn-sm" onclick="approveResult('${key}')">✓ Approve</button>`:''}
+          ${status!=='rejected'?`<button class="btn btn-danger btn-sm" onclick="rejectResult('${key}')">✗ Reject</button>`:''}
+        </div></td></tr>`;
+    }).join(''):'<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--ink3)">No submissions yet.</td></tr>'}
+    </tbody></table></div>`;
+}
+
+function approveResult(key){
+  const approvals=DB.getOr('approvals',{});approvals[key]='approved';DB.set('approvals',approvals);
+  const[,term,cls,subj]=key.split('|');writeAudit('approve','Result',`Approved ${subj} for ${cls} — ${term}`);
+  SUPA.upsert('result_approvals',{key,status:'approved',approved_by:'admin',approved_at:new Date().toISOString()});
+  renderSidebar();showToast('Result approved and published to students ✓');showPage('admin-approval');
+}
+
+function rejectResult(key){
+  const[,term,cls,subj]=key.split('|');
+  document.getElementById('modalTitle').textContent=`Reject — ${subj}, ${cls}`;
+  document.getElementById('modalBody').innerHTML=`<div class="alert alert-warning"><span>⚠</span><span>Result will be returned to teacher for correction. Provide a reason.</span></div>
+    <div class="form-group"><label>Reason for rejection</label>
+    <textarea id="rejectReason" rows="3" placeholder="e.g. CA scores exceed 40 for 3 students. Please review." style="width:100%;padding:9px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;resize:vertical;outline:none"></textarea></div>`;
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="confirmReject('${key}')">Return to teacher</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function confirmReject(key){
+  const reason=document.getElementById('rejectReason').value.trim()||'Needs correction. Please review and resubmit.';
+  const approvals=DB.getOr('approvals',{});const rejections=DB.getOr('rejections',{});
+  approvals[key]='rejected';rejections[key]=reason;DB.set('approvals',approvals);DB.set('rejections',rejections);
+  const[,term,cls,subj]=key.split('|');writeAudit('reject','Result',`Rejected ${subj} for ${cls} — ${term}. Reason: ${reason}`);
+  SUPA.upsert('result_approvals',{key,status:'rejected',rejection_reason:reason,approved_by:'admin',approved_at:new Date().toISOString()});
+  closeModal();renderSidebar();showToast('Result returned to teacher','warning');showPage('admin-approval');
+}
+
+function previewResult(key){
+  const[,term,cls,subj]=key.split('|');const results=DB.getOr('results',{})[key]||{};const students=DB.getOr('students',[]).filter(s=>s.cls===cls);
+  document.getElementById('modalTitle').textContent=`Preview — ${cls}: ${subj} (${term})`;
+  document.getElementById('modalBody').innerHTML=`<table style="width:100%;font-size:13px">
+    <thead><tr><th style="text-align:left;padding:6px 10px;background:var(--paper2)">Student</th><th style="text-align:center;padding:6px 10px;background:var(--paper2)">CA</th><th style="text-align:center;padding:6px 10px;background:var(--paper2)">Exam</th><th style="text-align:center;padding:6px 10px;background:var(--paper2)">Total</th><th style="text-align:center;padding:6px 10px;background:var(--paper2)">Grade</th></tr></thead>
+    <tbody>${students.map(s=>{const r=results[s.id];if(!r)return`<tr><td style="padding:6px 10px">${s.name}</td><td colspan="4" style="text-align:center;color:var(--ink3)">Not entered</td></tr>`;const total=r.ca+r.exam;const g=getGrade(total);return`<tr><td style="padding:6px 10px"><strong>${s.name}</strong></td><td style="text-align:center;padding:6px 10px">${r.ca}</td><td style="text-align:center;padding:6px 10px">${r.exam}</td><td style="text-align:center;padding:6px 10px;font-weight:700">${total}</td><td style="text-align:center;padding:6px 10px"><span class="grade ${g.cls}">${g.label}</span></td></tr>`;}).join('')}</tbody></table>`;
+  document.getElementById('modalFooter').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">Close</button><button class="btn btn-danger" onclick="closeModal();rejectResult('${key}')">✗ Reject</button><button class="btn btn-primary" onclick="closeModal();approveResult('${key}')">✓ Approve</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// ═══ AUDIT LOG ═══
+function renderAuditLog(){
+  const log=DB.getOr('audit_log',[]);const filterActor=window._auditActor||'';const filterAction=window._auditAction||'';
+  const actors=[...new Set(log.map(e=>e.actor))];const actions=[...new Set(log.map(e=>e.action))];
+  const filtered=log.filter(e=>(!filterActor||e.actor===filterActor)&&(!filterAction||e.action===filterAction));
+  const pc=a=>({create:'create',update:'update',delete:'delete',approve:'approve',reject:'reject',login:'login',logout:'login'}[a]||'login');
+  return`<div class="page-header"><h1 class="page-title">Audit Log</h1>
+    <div class="page-sub">${log.length} events recorded — complete accountability trail</div>
+    <div class="page-actions">
+      <select onchange="window._auditActor=this.value;showPage('admin-audit')" style="padding:7px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;background:var(--paper)"><option value="">All actors</option>${actors.map(a=>`<option ${filterActor===a?'selected':''}>${a}</option>`).join('')}</select>
+      <select onchange="window._auditAction=this.value;showPage('admin-audit')" style="padding:7px 12px;border:1px solid var(--paper3);border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;background:var(--paper)"><option value="">All actions</option>${actions.map(a=>`<option ${filterAction===a?'selected':''}>${a}</option>`).join('')}</select>
+      <button class="btn btn-secondary" onclick="exportAuditCSV()">⬇ Export CSV</button>
+    </div></div>
+  <div class="table-card">
+    <div style="border-bottom:1px solid var(--paper2);padding:8px 14px;background:var(--paper2);display:grid;grid-template-columns:155px 120px 1fr 110px;gap:12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)">
+      <span>Timestamp</span><span>Actor</span><span>Action / Details</span><span style="text-align:right">Entity</span>
+    </div>
+    ${filtered.length===0?'<div style="padding:2rem;text-align:center;color:var(--ink3)">No events match the filter.</div>':
+    filtered.slice(0,500).map(e=>{const d=new Date(e.timestamp);const time=d.toLocaleDateString('en-NG')+' '+d.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'});return`<div class="audit-row"><span class="audit-time">${time}</span><span class="audit-actor">${e.actor}</span><span class="audit-action"><span class="audit-pill ${pc(e.action)}">${e.action.toUpperCase()}</span>${e.details||''}</span><span class="audit-entity">${e.entity}</span></div>`;}).join('')}
+    ${filtered.length>500?`<div style="padding:10px 14px;font-size:12px;color:var(--ink3);text-align:center">Showing 500 of ${filtered.length} entries. Export CSV for the full log.</div>`:''}
+  </div>`;
+}
+
+function exportAuditCSV(){
+  const log=DB.getOr('audit_log',[]);const rows=[['Timestamp','Actor','Actor ID','Action','Entity','Details']];log.forEach(e=>rows.push([e.timestamp,e.actor,e.actorId,e.action,e.entity,e.details||'']));
+  const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=`audit_log_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  writeAudit('update','Audit Log','Exported audit log to CSV');
+}
+
+// ═══ ADMIN SETTINGS ═══
+function renderAdminSettings(){
+  const s=DB.getOr('school',{});const classes=DB.getOr('classes',[]);const subjects=DB.getOr('subjects',[]);const creds=DB.getOr('admin_creds',{});
+  return`<div class="page-header"><h1 class="page-title">Settings</h1><div class="page-sub">School profile, academic structure, Supabase, and admin credentials</div></div>
+
+  <div class="table-card" style="margin-bottom:1.5rem"><div class="table-card-header"><span class="table-card-title">Supabase connection</span>
+    <span class="badge ${SUPA.ok()?'badge-green':'badge-red'}">${SUPA.ok()?'● Connected':'○ Not connected'}</span></div>
+    <div style="padding:1.25rem">
+      <div class="alert alert-info"><span>ℹ</span><span>Edit <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> at the top of the &lt;script&gt;. The SRMS reads from your existing <code>students</code> table (shared with the fee system) and writes results to new tables. See the SQL schema comment at the bottom of the script.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" onclick="syncStudentsFromSupabase()">↻ Sync students</button><button class="btn btn-secondary" onclick="syncTeachersFromSupabase()">↻ Sync teachers</button></div>
+    </div></div>
+
+  <div class="table-card" style="margin-bottom:1.5rem"><div class="table-card-header"><span class="table-card-title">School profile</span></div><div style="padding:1.25rem">
+    <div class="form-grid">
+      <div class="form-group"><label>School name</label><input type="text" id="cfg-name" value="${s.name||''}"></div>
+      <div class="form-group"><label>Address</label><input type="text" id="cfg-address" value="${s.address||''}"></div>
+      <div class="form-group"><label>Motto</label><input type="text" id="cfg-motto" value="${s.motto||''}"></div>
+      <div class="form-group"><label>Current session</label><input type="text" id="cfg-session" value="${s.session||'2024/2025'}"></div>
+      <div class="form-group"><label>Current term</label><select id="cfg-term"><option ${s.currentTerm==='1st Term'?'selected':''}>1st Term</option><option ${s.currentTerm==='2nd Term'?'selected':''}>2nd Term</option><option ${s.currentTerm==='3rd Term'?'selected':''}>3rd Term</option></select></div>
+      <div class="form-group"><label>Next term resumption</label><input type="text" id="cfg-nextterm" value="${s.nextTerm||''}"></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="saveSettings()">Save school profile</button>
+  </div></div>
+
+  <div class="table-card" style="margin-bottom:1.5rem"><div class="table-card-header"><span class="table-card-title">Admin credentials</span></div><div style="padding:1.25rem">
+    <div class="form-grid">
+      <div class="form-group"><label>Admin username</label><input type="text" id="adm-user" value="${creds.username||'admin'}"></div>
+      <div class="form-group"><label>New password</label><input type="password" id="adm-pass" placeholder="Leave blank to keep current"></div>
+    </div>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="saveAdminCreds()">Update credentials</button>
+  </div></div>
+
+  <div class="table-card" style="margin-bottom:1.5rem"><div class="table-card-header"><span class="table-card-title">Classes</span><button class="btn btn-secondary btn-sm" onclick="openAddClass()">+ Add class</button></div>
+    <div style="padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:8px">${classes.map((c,i)=>`<span style="background:var(--paper2);border:1px solid var(--paper3);border-radius:6px;padding:5px 12px;font-size:13px;display:flex;align-items:center;gap:8px">${c}<span onclick="deleteClass(${i})" style="cursor:pointer;color:var(--ink3);font-size:16px;line-height:1">&times;</span></span>`).join('')}</div>
+  </div>
+
+  <div class="table-card"><div class="table-card-header"><span class="table-card-title">Subjects</span><button class="btn btn-secondary btn-sm" onclick="openAddSubject()">+ Add subject</button></div>
+    <div style="padding:1rem 1.25rem;display:flex;flex-wrap:wrap;gap:8px">${subjects.map((s,i)=>`<span style="background:var(--paper2);border:1px solid var(--paper3);border-radius:6px;padding:5px 12px;font-size:13px;display:flex;align-items:center;gap:8px">${s}<span onclick="deleteSubject(${i})" style="cursor:pointer;color:var(--ink3);font-size:16px;line-height:1">&times;</span></span>`).join('')}</div>
+  </div>`;
+}
+
+function saveSettings(){const settings={name:document.getElementById('cfg-name').value,address:document.getElementById('cfg-address').value,motto:document.getElementById('cfg-motto').value,session:document.getElementById('cfg-session').value,currentTerm:document.getElementById('cfg-term').value,nextTerm:document.getElementById('cfg-nextterm').value};DB.set('school',settings);writeAudit('update','Settings',`Updated: ${settings.name}, ${settings.session}, ${settings.currentTerm}`);renderSidebar();showToast('Settings saved ✓');}
+function saveAdminCreds(){const username=document.getElementById('adm-user').value.trim();const pass=document.getElementById('adm-pass').value.trim();if(!username){showToast('Username cannot be empty','error');return;}const creds=DB.getOr('admin_creds',{});creds.username=username;if(pass)creds.password=pass;DB.set('admin_creds',creds);writeAudit('update','Admin Credentials','Admin credentials updated');showToast('Credentials updated ✓');document.getElementById('adm-pass').value='';}
+function openAddClass(){document.getElementById('modalTitle').textContent='Add class';document.getElementById('modalBody').innerHTML='<div class="form-group"><label>Class name</label><input type="text" id="nc-name" placeholder="e.g. JSS 3B"></div>';document.getElementById('modalFooter').innerHTML='<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveClass()">Add</button>';document.getElementById('modalOverlay').classList.add('open');}
+function saveClass(){const name=document.getElementById('nc-name').value.trim();if(!name)return;const classes=DB.getOr('classes',[]);if(classes.includes(name)){showToast('Already exists','error');return;}classes.push(name);DB.set('classes',classes);writeAudit('create','Class','Added class: '+name);closeModal();showPage('admin-settings');}
+function deleteClass(i){const c=DB.getOr('classes',[]);if(!confirm(`Remove class "${c[i]}"?`))return;writeAudit('delete','Class','Removed class: '+c[i]);c.splice(i,1);DB.set('classes',c);showPage('admin-settings');}
+function openAddSubject(){document.getElementById('modalTitle').textContent='Add subject';document.getElementById('modalBody').innerHTML='<div class="form-group"><label>Subject name</label><input type="text" id="ns-subj" placeholder="e.g. Technical Drawing"></div>';document.getElementById('modalFooter').innerHTML='<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSubject()">Add</button>';document.getElementById('modalOverlay').classList.add('open');}
+function saveSubject(){const name=document.getElementById('ns-subj').value.trim();if(!name)return;const subjects=DB.getOr('subjects',[]);subjects.push(name);DB.set('subjects',subjects);writeAudit('create','Subject','Added subject: '+name);closeModal();showPage('admin-settings');}
+function deleteSubject(i){const s=DB.getOr('subjects',[]);if(!confirm(`Remove "${s[i]}"?`))return;writeAudit('delete','Subject','Removed: '+s[i]);s.splice(i,1);DB.set('subjects',s);showPage('admin-settings');}
+</script>
+
+<!-- DEMO FOOTER -->
+<footer style="background: var(--paper3); border-top: 1px solid var(--border2); padding: 1rem; text-align: center; margin-top: 2rem; font-size: 12px; color: var(--ink3);">
+  <div style="margin-bottom: 0.5rem;">
+    <strong>Demo Credentials:</strong> 
+    Admin: <code style="background: var(--white); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border2);">admin / admin123</code>
+  </div>
+  <div style="margin-bottom: 0.5rem;">
+    <strong>Teacher Login:</strong> Use WhatsApp numbers from demo data (e.g., 08012345678, 08023456789, 08034567890)
+  </div>
+  <div>
+    <strong>Student Login:</strong> Use admission numbers from demo data (e.g., ADM/2024/001, ADM/2024/002, etc.)
+  </div>
+  <div style="margin-top: 0.5rem; font-size: 11px; opacity: 0.7;">
+    SchoolKit Results Management System © 2026
+  </div>
+</footer>

@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolKit COMMO — Suite Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1B6B3A;--gm:#2D8C52;--gl:#E8F5EE;--gd:#0D3D22;
+  --amber:#B86E00;--ambl:#FEF3DC;
+  --red:#C0392B;--redl:#FDECEA;
+  --blue:#1A56A0;--bluel:#EAF1FB;
+  --purple:#534AB7;--purpl:#EEEDFE;
+  --teal:#0B7D8A;--teall:#E0F5F7;
+  --rose:#A0194B;--rosel:#FAEAEF;
+  --f:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+  --tx:#1A1A1A;--txm:#6B7280;--txl:#9CA3AF;
+  --br:#E5E7EB;--br2:#F3F4F6;
+  --bg:#FFFFFF;--bg2:#F9FAFB;--bg3:#F3F4F6;
+  --r:8px;--rl:12px;--rxl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 4px 16px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.06);
+}
+html,body{height:100%;font-family:var(--f);color:var(--tx);background:#F0F2F5}
+#root{min-height:100vh}
+.scr{display:none}
+.scr.on{display:flex;flex-direction:column;min-height:100vh}
+
+/* ===================== SHARED TOAST + NOTIF ===================== */
+#notif-overlay{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.notif-popup{
+  background:#1A1A1A;color:#fff;padding:12px 16px;border-radius:var(--rl);
+  font-size:12px;max-width:300px;pointer-events:all;cursor:pointer;
+  box-shadow:var(--shadow-lg);display:flex;align-items:flex-start;gap:10px;
+  animation:slideIn .3s ease;
+}
+.notif-popup.fade-out{animation:fadeOut .4s ease forwards}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{to{transform:translateX(120%);opacity:0}}
+.notif-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.notif-title{font-weight:600;font-size:12px;margin-bottom:2px}
+.notif-body{font-size:11px;opacity:.75;line-height:1.4}
+.notif-dismiss{margin-left:auto;padding:0 0 0 8px;opacity:.5;font-size:16px;cursor:pointer;flex-shrink:0}
+
+/* ===================== PORTAL SELECT (root landing) ===================== */
+#portal-select{
+  min-height:100vh;background:linear-gradient(135deg,#0D3D22 0%,#1B6B3A 50%,#0D3D22 100%);
+  align-items:center;justify-content:center;padding:2rem;flex-direction:column;gap:2rem;
+}
+.ps-brand{text-align:center;color:#fff}
+.ps-logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:8px}
+.ps-icon{width:52px;height:52px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.25);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;letter-spacing:-1px}
+.ps-name{font-size:28px;font-weight:700;letter-spacing:-1px}
+.ps-name em{color:#6ECC97;font-style:normal}
+.ps-tag{font-size:13px;color:rgba(255,255,255,.55);letter-spacing:.5px}
+.ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:860px;width:100%}
+.portal-card{
+  background:#fff;border-radius:20px;padding:2rem 1.5rem 1.8rem;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.portal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.portal-card.admin::before{background:linear-gradient(90deg,#534AB7,#8B83E8)}
+.portal-card.staff::before{background:linear-gradient(90deg,#1B6B3A,#2D8C52)}
+.portal-card.parent::before{background:linear-gradient(90deg,#1A56A0,#3B82F6)}
+.portal-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.15)}
+.portal-card-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.portal-card.admin .portal-card-icon{background:#EEEDFE}
+.portal-card.staff .portal-card-icon{background:#E8F5EE}
+.portal-card.parent .portal-card-icon{background:#EAF1FB}
+.portal-card-title{font-size:18px;font-weight:700;color:var(--tx)}
+.portal-card-sub{font-size:12px;color:var(--txm);line-height:1.5}
+.portal-card-enter{
+  padding:8px 20px;border-radius:20px;font-size:12px;font-weight:600;border:none;
+  cursor:pointer;font-family:var(--f);margin-top:4px;transition:opacity .15s;
+}
+.portal-card.admin .portal-card-enter{background:#534AB7;color:#fff}
+.portal-card.staff .portal-card-enter{background:var(--g);color:#fff}
+.portal-card.parent .portal-card-enter{background:var(--blue);color:#fff}
+.portal-card-enter:hover{opacity:.85}
+.ps-suite{max-width:860px;width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:var(--rl);padding:1rem 1.5rem}
+.ps-suite-lbl{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:.8rem}
+.ps-suite-apps{display:flex;gap:10px;flex-wrap:wrap}
+.ps-app{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:7px 12px;border-radius:var(--r);cursor:pointer;transition:background .15s}
+.ps-app:hover{background:rgba(255,255,255,.15)}
+.ps-app-icon{font-size:14px}
+.ps-app-name{font-size:11px;font-weight:600;color:rgba(255,255,255,.8)}
+
+/* ===================== LOGIN SCREENS ===================== */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+}
+.login-wrap.admin-bg{background:linear-gradient(135deg,#1E1B4B 0%,#312E81 50%,#1E1B4B 100%)}
+.login-wrap.staff-bg{background:linear-gradient(135deg,#0D3D22 0%,#1B6B3A 50%,#0D3D22 100%)}
+.login-wrap.parent-bg{background:linear-gradient(135deg,#0C2340 0%,#1A3A6B 50%,#0C2340 100%)}
+
+.login-box{
+  background:#fff;border-radius:24px;padding:2.5rem 2rem 2rem;
+  width:100%;max-width:400px;box-shadow:var(--shadow-lg);
+}
+.lb-head{text-align:center;margin-bottom:2rem}
+.lb-portal-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px;margin-bottom:1rem;
+}
+.lb-portal-badge.admin{background:#EEEDFE;color:#534AB7}
+.lb-portal-badge.staff{background:var(--gl);color:var(--g)}
+.lb-portal-badge.parent{background:var(--bluel);color:var(--blue)}
+.lb-sk{display:inline-flex;align-items:center;gap:10px;margin-bottom:6px}
+.lb-sk-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;letter-spacing:-1px}
+.lb-sk-icon.admin{background:#534AB7}
+.lb-sk-icon.staff{background:var(--g)}
+.lb-sk-icon.parent{background:var(--blue)}
+.lb-sk-name{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.lb-sk-name em{font-style:normal}
+.lb-sk-name.admin em{color:#534AB7}
+.lb-sk-name.staff em{color:var(--gm)}
+.lb-sk-name.parent em{color:var(--blue)}
+.lb-subtitle{font-size:12px;color:var(--txm)}
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--txm);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+.fg input,.fg select{
+  width:100%;padding:10px 13px;border:1.5px solid var(--br);border-radius:var(--r);
+  font-family:var(--f);font-size:13px;background:var(--bg2);color:var(--tx);
+  outline:none;transition:border-color .2s,background .2s;
+}
+.fg input:focus,.fg select:focus{border-color:var(--gm);background:#fff}
+.fg.admin input:focus,.fg.admin select:focus{border-color:#534AB7}
+.fg.parent input:focus,.fg.parent select:focus{border-color:var(--blue)}
+.login-btn{
+  width:100%;padding:12px;color:#fff;border:none;border-radius:var(--r);
+  font-family:var(--f);font-size:13px;font-weight:700;cursor:pointer;
+  transition:opacity .2s;letter-spacing:.2px;
+}
+.login-btn.admin{background:#534AB7}
+.login-btn.staff{background:var(--g)}
+.login-btn.parent{background:var(--blue)}
+.login-btn:hover{opacity:.87}
+.lb-back{text-align:center;margin-top:1.2rem}
+.lb-back a{font-size:12px;color:var(--txm);cursor:pointer;text-decoration:underline}
+.lb-demo-hint{
+  margin-top:1rem;padding:.75rem 1rem;background:var(--bg2);border-radius:var(--r);
+  font-size:11px;color:var(--txm);line-height:1.5;
+  border:1px dashed var(--br);
+}
+.lb-demo-hint strong{color:var(--tx);font-weight:600}
+
+/* ===================== SHARED SIDEBAR SHELL ===================== */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{
+  width:220px;flex-shrink:0;display:flex;flex-direction:column;
+  transition:width .2s;
+}
+/* Admin sidebar — deep purple */
+.sidebar.admin{background:linear-gradient(180deg,#1E1B4B 0%,#312E81 100%)}
+/* Staff sidebar — deep green */
+.sidebar.staff{background:linear-gradient(180deg,#0D3D22 0%,#1B5C35 100%)}
+/* Parent sidebar — deep navy */
+.sidebar.parent{background:linear-gradient(180deg,#0C2340 0%,#1A3A6B 100%)}
+
+.sb-brand{padding:1.2rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-row{display:flex;align-items:center;gap:9px}
+.sb-logo-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.sidebar.admin .sb-logo-icon{background:#6C63D5}
+.sidebar.staff .sb-logo-icon{background:var(--gm)}
+.sidebar.parent .sb-logo-icon{background:#2563EB}
+.sb-app-name{font-size:13px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.sb-app-name em{font-style:normal}
+.sidebar.admin .sb-app-name em{color:#A5B4FC}
+.sidebar.staff .sb-app-name em{color:#6ECC97}
+.sidebar.parent .sb-app-name em{color:#7DD3FC}
+.sb-school{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px}
+
+.sb-user-card{
+  margin:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--r);padding:.7rem .85rem;display:flex;align-items:center;gap:9px;
+}
+.sb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff}
+.sidebar.admin .sb-av{background:#534AB7}
+.sidebar.staff .sb-av{background:var(--gm)}
+.sidebar.parent .sb-av{background:#2563EB}
+.sb-name{font-size:12px;font-weight:600;color:#fff}
+.sb-role{font-size:10px;color:rgba(255,255,255,.4)}
+.sb-online{display:flex;align-items:center;gap:4px;font-size:9px;color:rgba(255,255,255,.35);margin-top:1px}
+.sb-online::before{content:'';width:5px;height:5px;border-radius:50%;background:#22C55E;flex-shrink:0}
+
+.nav-section{padding:.4rem 0}
+.nav-label{font-size:9px;color:rgba(255,255,255,.25);padding:.4rem 1.1rem .25rem;letter-spacing:.9px;text-transform:uppercase;font-weight:600}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:7px 1.1rem;
+  cursor:pointer;font-size:12px;color:rgba(255,255,255,.5);font-weight:500;
+  transition:all .15s;border-left:2px solid transparent;position:relative;
+}
+.nav-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.05)}
+.sidebar.admin .nav-item.active{color:#A5B4FC;border-left-color:#A5B4FC;background:rgba(165,180,252,.08)}
+.sidebar.staff .nav-item.active{color:#6ECC97;border-left-color:#6ECC97;background:rgba(110,204,151,.08)}
+.sidebar.parent .nav-item.active{color:#7DD3FC;border-left-color:#7DD3FC;background:rgba(125,211,252,.08)}
+.nav-ico{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+.nav-badge{margin-left:auto;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;flex-shrink:0}
+.sidebar.admin .nav-badge{background:rgba(165,180,252,.25);color:#A5B4FC}
+.sidebar.staff .nav-badge{background:var(--red);color:#fff}
+.sidebar.parent .nav-badge{background:#EF4444;color:#fff}
+.sb-bottom{margin-top:auto;padding:.8rem;border-top:1px solid rgba(255,255,255,.07)}
+.logout-btn{
+  width:100%;padding:7px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r);color:rgba(255,255,255,.4);font-family:var(--f);font-size:11px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;justify-content:center;
+}
+.logout-btn:hover{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+
+/* ===================== MAIN CONTENT AREA ===================== */
+.main-col{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{
+  background:var(--bg);border-bottom:1px solid var(--br);
+  padding:.7rem 1.4rem;display:flex;align-items:center;gap:10px;
+  box-shadow:0 1px 0 var(--br);
+}
+.tb-page-title{font-size:14px;font-weight:700;color:var(--tx);flex:1}
+.role-pill{font-size:10px;padding:4px 10px;border-radius:12px;font-weight:600;letter-spacing:.3px}
+.role-pill.admin{background:#EEEDFE;color:#534AB7}
+.role-pill.staff{background:var(--gl);color:var(--g)}
+.role-pill.parent{background:var(--bluel);color:var(--blue)}
+.tb-btn{
+  padding:7px 14px;border-radius:var(--r);font-family:var(--f);
+  font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .15s;
+}
+.tb-btn.primary.admin{background:#534AB7;color:#fff}
+.tb-btn.primary.staff{background:var(--g);color:#fff}
+.tb-btn.primary.parent{background:var(--blue);color:#fff}
+.tb-btn.primary:hover{opacity:.85}
+.tb-btn.outline{background:transparent;border:1px solid var(--br);color:var(--tx)}
+.tb-btn.outline:hover{background:var(--bg2)}
+.content-area{flex:1;overflow-y:auto;padding:1.3rem 1.5rem}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ===================== STAT CARDS ===================== */
+.stats-row{display:grid;gap:10px;margin-bottom:1.2rem}
+.stats-row.cols-4{grid-template-columns:repeat(4,1fr)}
+.stats-row.cols-3{grid-template-columns:repeat(3,1fr)}
+.stat-card{background:var(--bg);border:1px solid var(--br);border-radius:var(--rl);padding:.95rem 1rem;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--txm);font-weight:500;margin-bottom:4px}
+.stat-val{font-size:26px;font-weight:700;line-height:1;margin-bottom:2px}
+.stat-sub{font-size:10px;color:var(--txl)}
+.stat-val.green{color:var(--g)}
+.stat-val.amber{color:var(--amber)}
+.stat-val.red{color:var(--red)}
+.stat-val.blue{color:var(--blue)}
+.stat-val.purple{color:var(--purple)}
+
+/* ===================== CARDS ===================== */
+.card{background:var(--bg);border:1px solid var(--br);border-radius:var(--rl);padding:1rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.card-title{font-size:13px;font-weight:700;color:var(--tx)}
+.card-action{font-size:11px;color:var(--gm);cursor:pointer;font-weight:600}
+.card-action:hover{text-decoration:underline}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1rem}
+
+/* ===================== ACTIVITY LIST ===================== */
+.act-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid var(--br2);font-size:11px}
+.act-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.act-dot.g{background:var(--g)}.act-dot.a{background:var(--amber)}.act-dot.r{background:var(--red)}.act-dot.b{background:var(--blue)}.act-dot.p{background:var(--purple)}
+.act-text{color:var(--txm);flex:1;line-height:1.45}
+.act-text strong{color:var(--tx);font-weight:600}
+.act-time{font-size:10px;color:var(--txl);flex-shrink:0}
+
+/* ===================== NOTICE BOARD ===================== */
+.notice-list{display:flex;flex-direction:column;gap:8px}
+.notice-item{background:var(--bg);border:1px solid var(--br);border-radius:var(--rl);padding:.85rem 1rem;cursor:pointer;transition:border-color .15s;position:relative;box-shadow:var(--shadow)}
+.notice-item:hover{border-color:var(--gm)}
+.notice-item.urgent{border-left:3px solid var(--red);border-radius:0 var(--rl) var(--rl) 0}
+.notice-item.pinned{border-left:3px solid var(--g);border-radius:0 var(--rl) var(--rl) 0}
+.notice-item.event{border-left:3px solid var(--blue);border-radius:0 var(--rl) var(--rl) 0}
+.notice-item.announcement{border-left:3px solid var(--purple);border-radius:0 var(--rl) var(--rl) 0}
+.ni-hd{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.ni-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.ni-from{font-size:11px;font-weight:600;color:var(--tx)}
+.ni-time{font-size:10px;color:var(--txm)}
+.ni-subj{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.ni-preview{font-size:11px;color:var(--txm);line-height:1.45}
+.ni-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:500}
+.tag.urgent{background:var(--redl);color:var(--red)}
+.tag.pinned{background:#F3F4F6;color:#555}
+.tag.staff{background:var(--purpl);color:var(--purple)}
+.tag.academic{background:var(--ambl);color:var(--amber)}
+.tag.event{background:var(--bluel);color:var(--blue)}
+.tag.all{background:var(--gl);color:var(--g)}
+.tag.parents{background:var(--ambl);color:var(--amber)}
+.unread-dot{width:7px;height:7px;border-radius:50%;background:var(--g);position:absolute;top:12px;right:12px}
+
+/* ===================== FILTER BAR ===================== */
+.filter-bar{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.fbtn{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--br);background:var(--bg);color:var(--txm);transition:all .15s;font-family:var(--f)}
+.fbtn.on{background:var(--g);color:#fff;border-color:var(--g)}
+.fbtn.on.admin-color{background:#534AB7;border-color:#534AB7}
+.fbtn.on.blue-color{background:var(--blue);border-color:var(--blue)}
+
+/* ===================== CHAT SHELL ===================== */
+.chat-shell{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--br);border-radius:var(--rl);overflow:hidden;background:var(--bg);height:500px;box-shadow:var(--shadow)}
+.chat-list-panel{border-right:1px solid var(--br);display:flex;flex-direction:column}
+.cl-hd{padding:10px 12px;border-bottom:1px solid var(--br);font-size:12px;font-weight:700;color:var(--tx)}
+.cl-tabs{display:flex;border-bottom:1px solid var(--br)}
+.cl-tab{flex:1;padding:7px 0;font-size:11px;text-align:center;cursor:pointer;color:var(--txm);font-weight:500;transition:all .15s;border-bottom:2px solid transparent}
+.cl-tab.on{color:var(--g);border-bottom-color:var(--g)}
+.cl-tab.on.admin-tab{color:#534AB7;border-bottom-color:#534AB7}
+.cl-list{flex:1;overflow-y:auto}
+.conv-item{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;
+  cursor:pointer;border-bottom:1px solid var(--br2);transition:background .1s;
+  position:relative;
+}
+.conv-item:hover{background:var(--bg2)}
+.conv-item.selected{background:#EAF5EF}
+.conv-item.selected.admin-sel{background:#EEEDFE}
+.conv-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:#fff}
+.conv-info{flex:1;min-width:0}
+.conv-name{font-size:11px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-preview{font-size:10px;color:var(--txm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.conv-badge{width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;background:var(--red)}
+.conv-time{font-size:9px;color:var(--txl);position:absolute;top:9px;right:10px}
+
+.chat-pane{display:flex;flex-direction:column;height:500px}
+.chat-header{padding:10px 14px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px;background:var(--bg)}
+.chat-hd-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff}
+.chat-hd-name{font-size:13px;font-weight:700;color:var(--tx)}
+.chat-hd-sub{font-size:10px;color:var(--txm);display:flex;align-items:center;gap:4px}
+.chat-hd-sub.online::before{content:'';width:5px;height:5px;border-radius:50%;background:#22C55E}
+.chat-hd-actions{margin-left:auto;display:flex;gap:6px}
+.ico-btn{width:30px;height:30px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--br);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:background .15s}
+.ico-btn:hover{background:var(--bg3)}
+.messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:72%}
+.bubble.sent{align-self:flex-end}
+.bubble.recv{align-self:flex-start}
+.btext{padding:8px 12px;border-radius:14px;font-size:12px;line-height:1.55}
+.bubble.sent .btext{background:var(--g);color:#fff;border-bottom-right-radius:3px}
+.bubble.sent.admin-bubble .btext{background:#534AB7}
+.bubble.sent.blue-bubble .btext{background:var(--blue)}
+.bubble.recv .btext{background:var(--bg2);color:var(--tx);border:1px solid var(--br);border-bottom-left-radius:3px}
+.bmeta{font-size:10px;color:var(--txm);margin-top:3px}
+.bubble.sent .bmeta{text-align:right}
+.bubble.recv .bmeta{text-align:left}
+.day-sep{text-align:center;font-size:10px;color:var(--txm);padding:4px 0;position:relative;margin:4px 0}
+.day-sep::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--br)}
+.day-sep span{background:var(--bg);padding:0 10px;position:relative}
+.compose-bar{padding:10px 12px;border-top:1px solid var(--br);display:flex;gap:8px;align-items:center;background:var(--bg)}
+.compose-input{flex:1;padding:9px 14px;border:1px solid var(--br);border-radius:20px;font-family:var(--f);font-size:12px;background:var(--bg);color:var(--tx);outline:none;transition:border-color .15s}
+.compose-input:focus{border-color:var(--gm)}
+.compose-input:focus.admin-focus{border-color:#534AB7}
+.send-btn{padding:9px 16px;border:none;border-radius:20px;font-family:var(--f);font-size:12px;font-weight:600;cursor:pointer;color:#fff;transition:opacity .15s}
+.send-btn:hover{opacity:.85}
+.send-btn.staff-send{background:var(--g)}
+.send-btn.admin-send{background:#534AB7}
+.send-btn.parent-send{background:var(--blue)}
+
+/* ===================== FEE TRACKER ===================== */
+.fee-hero{background:linear-gradient(135deg,#1B6B3A,#2D8C52);border-radius:var(--rl);padding:1.4rem 1.5rem;color:#fff;margin-bottom:1rem}
+.fee-hero.admin-fee{background:linear-gradient(135deg,#312E81,#534AB7)}
+.fee-amount{font-size:42px;font-weight:700;letter-spacing:-1px;line-height:1}
+.fee-label{font-size:12px;opacity:.7;margin-bottom:6px}
+.fee-row{display:flex;align-items:center;gap:16px;margin-top:10px}
+.fee-pill{padding:4px 12px;background:rgba(255,255,255,.15);border-radius:14px;font-size:11px;font-weight:600}
+.fee-pill.paid{background:rgba(34,197,94,.25)}
+.fee-pill.due{background:rgba(239,68,68,.25)}
+.fee-progress-wrap{margin-top:12px}
+.fee-progress-label{display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin-bottom:5px}
+.fee-progress-bar{background:rgba(255,255,255,.2);border-radius:4px;height:8px}
+.fee-progress-fill{background:#fff;height:100%;border-radius:4px;transition:width 1s ease}
+
+.fee-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.fee-item{background:var(--bg);border:1px solid var(--br);border-radius:var(--rl);padding:.85rem;box-shadow:var(--shadow)}
+.fee-item-name{font-size:11px;color:var(--txm);margin-bottom:4px}
+.fee-item-amt{font-size:18px;font-weight:700;color:var(--tx)}
+.fee-item-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;margin-top:5px;padding:2px 8px;border-radius:10px}
+.fee-item-status.paid{background:var(--gl);color:var(--g)}
+.fee-item-status.due{background:var(--redl);color:var(--red)}
+.fee-item-status.partial{background:var(--ambl);color:var(--amber)}
+
+.fee-history{display:flex;flex-direction:column;gap:6px}
+.fee-hist-item{display:flex;align-items:center;gap:10px;padding:.7rem 1rem;background:var(--bg);border:1px solid var(--br);border-radius:var(--r);font-size:11px;box-shadow:var(--shadow)}
+.fhi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.fhi-desc{flex:1;color:var(--tx);font-weight:500}
+.fhi-date{color:var(--txm)}
+.fhi-amt{font-weight:700;color:var(--g);font-size:12px}
+.fhi-method{font-size:10px;padding:2px 7px;border-radius:5px;background:var(--gl);color:var(--g);font-weight:500}
+.pay-now-btn{
+  width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:var(--rl);
+  font-family:var(--f);font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;
+  margin-top:.5rem;
+}
+.pay-now-btn:hover{opacity:.87}
+
+/* ===================== MODAL ===================== */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:8888;padding:1rem}
+.modal-wrap.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--rxl);width:460px;max-width:100%;overflow:hidden;box-shadow:var(--shadow-lg)}
+.modal-hd{padding:1rem 1.2rem;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:700;color:var(--tx)}
+.modal-close{width:26px;height:26px;border-radius:50%;background:var(--bg2);border:none;cursor:pointer;color:var(--txm);font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.modal-body{padding:1.2rem}
+.mf{margin-bottom:.9rem}
+.mf label{display:block;font-size:10px;font-weight:700;color:var(--txm);margin-bottom:4px;letter-spacing:.4px;text-transform:uppercase}
+.mf input,.mf select,.mf textarea{width:100%;padding:9px 11px;border:1px solid var(--br);border-radius:var(--r);font-family:var(--f);font-size:12px;color:var(--tx);background:var(--bg);outline:none;transition:border-color .15s}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--gm)}
+.mf textarea{resize:vertical;min-height:80px;line-height:1.5}
+.modal-footer{padding:.9rem 1.2rem;border-top:1px solid var(--br);display:flex;justify-content:flex-end;gap:8px}
+
+/* ===================== ADMIN-SPECIFIC ===================== */
+.admin-table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-table th{padding:8px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--txm);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--br);background:var(--bg2)}
+.admin-table td{padding:10px 12px;border-bottom:1px solid var(--br2);vertical-align:middle}
+.admin-table tr:hover td{background:var(--bg2)}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:10px;font-size:10px;font-weight:600}
+.status-badge.active{background:var(--gl);color:var(--g)}
+.status-badge.pending{background:var(--ambl);color:var(--amber)}
+.status-badge.inactive{background:var(--br2);color:var(--txm)}
+.status-badge.alert{background:var(--redl);color:var(--red)}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--br);border-radius:2px}
+
+/* ===================== CHIPS ===================== */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:4px 11px;border-radius:18px;font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid transparent;transition:all .15s;user-select:none}
+.chip.staff{background:var(--purpl);color:var(--purple);border-color:var(--purpl)}
+.chip.parents{background:var(--ambl);color:var(--amber);border-color:var(--ambl)}
+.chip.students{background:var(--bluel);color:var(--blue);border-color:var(--bluel)}
+.chip.all{background:var(--gl);color:var(--g);border-color:var(--gl)}
+.chip.sel.staff{border-color:var(--purple)}
+.chip.sel.parents{border-color:var(--amber)}
+.chip.sel.students{border-color:var(--blue)}
+.chip.sel.all{border-color:var(--g)}
+
+/* ===================== PROGRESS BAR ===================== */
+.prog-row{margin-bottom:10px}
+.prog-row .prog-hd{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;color:var(--tx)}
+.prog-row .prog-hd span:last-child{font-weight:600}
+.prog-bar{background:var(--bg3);border-radius:4px;height:6px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s ease}
+
+/* TEACHER SELECT LIST */
+.teacher-select-list{display:flex;flex-direction:column;gap:6px;margin-top:1rem}
+.teacher-row{display:flex;align-items:center;gap:10px;padding:.75rem 1rem;background:var(--bg2);border:1px solid var(--br);border-radius:var(--r);cursor:pointer;transition:all .15s}
+.teacher-row:hover{border-color:var(--blue);background:var(--bluel)}
+.teacher-row.sel{border-color:var(--blue);background:var(--bluel)}
+.tr-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.tr-name{font-size:12px;font-weight:600;color:var(--tx)}
+.tr-sub{font-size:10px;color:var(--txm)}
+.tr-status{margin-left:auto;font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px}
+.tr-status.online{background:var(--gl);color:var(--g)}
+.tr-status.away{background:var(--ambl);color:var(--amber)}
+
+/* Responsive adjustments for embedded display */
+@media(max-width:900px){
+  .ps-grid{grid-template-columns:1fr}
+  .stats-row.cols-4{grid-template-columns:repeat(2,1fr)}
+  .stats-row.cols-3{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .chat-shell{grid-template-columns:160px 1fr}
+  .fee-breakdown{grid-template-columns:1fr 1fr}
+  .sidebar{width:180px}
+  .three-col{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- NOTIFICATION OVERLAY -->
+<div id="notif-overlay"></div>
+
+<!-- ======================== PORTAL SELECT ======================== -->
+<div id="screen-portal" class="scr on">
+  <div id="portal-select" class="scr on" style="display:flex">
+    <div class="ps-brand">
+      <div class="ps-logo">
+        <div class="ps-icon">SK</div>
+        <div>
+          <div class="ps-name">Schoolkit <em>COMMO</em></div>
+        </div>
+      </div>
+      <div class="ps-tag">Greenfields Academy, Port Harcourt · Communication Suite</div>
+    </div>
+    <div class="ps-grid">
+      <div class="portal-card admin" onclick="goLogin('admin')">
+        <div class="portal-card-icon">🛡️</div>
+        <div>
+          <div class="portal-card-title">Admin Portal</div>
+          <div class="portal-card-sub">School management, fees oversight, announcements & full staff/parent communication control</div>
+        </div>
+        <button class="portal-card-enter admin">Enter Admin Dashboard →</button>
+      </div>
+      <div class="portal-card staff" onclick="goLogin('staff')">
+        <div class="portal-card-icon">👩‍🏫</div>
+        <div>
+          <div class="portal-card-title">Staff Portal</div>
+          <div class="portal-card-sub">Teacher-to-teacher chat, parent messaging, class notices & academic announcements</div>
+        </div>
+        <button class="portal-card-enter staff">Enter Staff Dashboard →</button>
+      </div>
+      <div class="portal-card parent" onclick="goLogin('parent')">
+        <div class="portal-card-icon">👨‍👩‍👧</div>
+        <div>
+          <div class="portal-card-title">Parent Portal</div>
+          <div class="portal-card-sub">Message your child's teacher, view school notices, check fees & payment history</div>
+        </div>
+        <button class="portal-card-enter parent">Enter Parent Portal →</button>
+      </div>
+    </div>
+    <div class="ps-suite">
+      <div class="ps-suite-lbl">SchoolKit Suite — also available</div>
+      <div class="ps-suite-apps">
+        <a href="edutrack-ng/" class="ps-app"><span class="ps-app-icon">📚</span><span class="ps-app-name">EduTrack</span></a>
+        <a href="result.html" class="ps-app"><span class="ps-app-icon">📊</span><span class="ps-app-name">Result Checker</span></a>
+        <a href="portal.html" class="ps-app"><span class="ps-app-icon">🏫</span><span class="ps-app-name">Portal</span></a>
+        <a href="inviti.html" class="ps-app"><span class="ps-app-icon">📦</span><span class="ps-app-name">Inventory</span></a>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 1rem;">
+      <a href="index.html" style="color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.9)'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M8 12L4 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Back to Tools
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ADMIN LOGIN ======================== -->
+<div id="screen-admin-login" class="scr">
+  <div class="login-wrap admin-bg">
+    <div class="login-box">
+      <div class="lb-head">
+        <div><span class="lb-portal-badge admin">🛡️ Admin Portal</span></div>
+        <div class="lb-sk">
+          <div class="lb-sk-icon admin">SK</div>
+          <div class="lb-sk-name admin">Schoolkit <em>COMMO</em></div>
+        </div>
+        <div class="lb-subtitle">Administrative access — Greenfields Academy</div>
+      </div>
+      <div class="fg admin"><label>Admin Email</label><input type="email" value="admin@greenfields.sch.ng"></div>
+      <div class="fg admin"><label>Password</label><input type="password" value="••••••••"></div>
+      <div class="fg admin"><label>Admin Role</label>
+        <select id="admin-role">
+          <option value="principal">Principal</option>
+          <option value="vp">Vice Principal (Academic)</option>
+          <option value="bursar">Bursar</option>
+          <option value="admin">Admin Officer</option>
+        </select>
+      </div>
+      <button class="login-btn admin" onclick="doAdminLogin()">Sign In to Admin Dashboard</button>
+      <div class="lb-demo-hint">Demo credentials pre-filled. Select any role and click Sign In.</div>
+      <div class="lb-back"><a onclick="showPortal()">← Back to portal selection</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== STAFF LOGIN ======================== -->
+<div id="screen-staff-login" class="scr">
+  <div class="login-wrap staff-bg">
+    <div class="login-box">
+      <div class="lb-head">
+        <div><span class="lb-portal-badge staff">👩‍🏫 Staff Portal</span></div>
+        <div class="lb-sk">
+          <div class="lb-sk-icon staff">SK</div>
+          <div class="lb-sk-name staff">Schoolkit <em>COMMO</em></div>
+        </div>
+        <div class="lb-subtitle">Teacher & Staff Login — Greenfields Academy</div>
+      </div>
+      <div class="fg"><label>Staff Email</label><input type="email" value="m.chukwu@greenfields.sch.ng"></div>
+      <div class="fg"><label>Password</label><input type="password" value="••••••••"></div>
+      <div class="fg"><label>Sign in as</label>
+        <select id="staff-role-select">
+          <option value="chukwu">Mr. M. Chukwu — Mathematics · JSS 2A</option>
+          <option value="adeola">Ms. F. Adeola — Biology · SS 2B</option>
+          <option value="obi">Mr. K. Obi — English · JSS 3A</option>
+        </select>
+      </div>
+      <button class="login-btn staff" onclick="doStaffLogin()">Sign In to Staff Dashboard</button>
+      <div class="lb-demo-hint">
+        <strong>Demo teachers available:</strong><br>
+        Mr. Chukwu (Maths), Ms. Adeola (Biology), Mr. Obi (English) — each has unique chats & history stored in shared localStorage.
+      </div>
+      <div class="lb-back"><a onclick="showPortal()">← Back to portal selection</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PARENT LOGIN ======================== -->
+<div id="screen-parent-login" class="scr">
+  <div class="login-wrap parent-bg">
+    <div class="login-box">
+      <div class="lb-head">
+        <div><span class="lb-portal-badge parent">👨‍👩‍👧 Parent Portal</span></div>
+        <div class="lb-sk">
+          <div class="lb-sk-icon parent">SK</div>
+          <div class="lb-sk-name parent">Schoolkit <em>COMMO</em></div>
+        </div>
+        <div class="lb-subtitle">Parent & Guardian Login — Greenfields Academy</div>
+      </div>
+      <div class="fg"><label>Email / Phone</label><input type="email" value="mrs.eze@gmail.com"></div>
+      <div class="fg"><label>Password</label><input type="password" value="••••••••"></div>
+      <div class="fg"><label>My Child</label>
+        <select id="parent-child-select">
+          <option value="eze">Chidi Eze — JSS 2A (Mr. Chukwu)</option>
+          <option value="okafor">Ngozi Okafor — SS 2B (Ms. Adeola)</option>
+          <option value="ibrahim">Fatima Ibrahim — JSS 3A (Mr. Obi)</option>
+        </select>
+      </div>
+      <button class="login-btn parent" onclick="doParentLogin()">Sign In to Parent Portal</button>
+      <div class="lb-demo-hint">Each child's parent account connects to a different teacher's inbox. Chats sync via shared localStorage.</div>
+      <div class="lb-back"><a onclick="showPortal()">← Back to portal selection</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ADMIN DASHBOARD ======================== -->
+<div id="screen-admin" class="scr">
+  <div class="app-shell">
+    <!-- Admin Sidebar -->
+    <div class="sidebar admin">
+      <div class="sb-brand">
+        <div class="sb-logo-row">
+          <div class="sb-logo-icon">SK</div>
+          <div>
+            <div class="sb-app-name">Schoolkit <em>COMMO</em></div>
+            <div class="sb-school">Greenfields Academy, PH</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-user-card">
+        <div class="sb-av" id="admin-av" style="font-size:13px">PA</div>
+        <div>
+          <div class="sb-name" id="admin-name">Principal Adeyemi</div>
+          <div class="sb-role" id="admin-role-label">School Principal</div>
+          <div class="sb-online">Online now</div>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Administration</div>
+        <div class="nav-item active" onclick="adminNav(this,'admin-home')"><span class="nav-ico">🏛️</span>Overview</div>
+        <div class="nav-item" onclick="adminNav(this,'admin-staff')"><span class="nav-ico">👥</span>Staff Directory<span class="nav-badge">34</span></div>
+        <div class="nav-item" onclick="adminNav(this,'admin-fees')"><span class="nav-ico">💰</span>Fee Tracker<span class="nav-badge">12</span></div>
+        <div class="nav-item" onclick="adminNav(this,'admin-notices')"><span class="nav-ico">📌</span>Notice Board<span class="nav-badge">5</span></div>
+        <div class="nav-item" onclick="adminNav(this,'admin-broadcast')"><span class="nav-ico">📢</span>Broadcast</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Comms Inbox</div>
+        <div class="nav-item" onclick="adminNav(this,'admin-chat')"><span class="nav-ico">💬</span>Staff Chat<span class="nav-badge">6</span></div>
+        <div class="nav-item" onclick="adminNav(this,'admin-parent-msgs')"><span class="nav-ico">👨‍👩‍👧</span>Parent Messages<span class="nav-badge">4</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">SchoolKit Suite</div>
+        <div class="nav-item" onclick="showToast('Opening EduTrack...')"><span class="nav-ico">📚</span>EduTrack</div>
+        <div class="nav-item" onclick="showToast('Opening Result Checker...')"><span class="nav-ico">📊</span>Results</div>
+        <div class="nav-item" onclick="showToast('Opening Inventory...')"><span class="nav-ico">📦</span>Inventory</div>
+      </div>
+      <div class="sb-bottom">
+        <button class="logout-btn" onclick="showPortal()">← Switch Portal</button>
+      </div>
+    </div>
+    <!-- Admin Main -->
+    <div class="main-col">
+      <div class="topbar">
+        <span class="tb-page-title" id="admin-page-title">Overview Dashboard</span>
+        <span class="role-pill admin" id="admin-role-pill">School Principal</span>
+        <button class="tb-btn outline" onclick="openModal('admin-notice-modal')">+ Notice</button>
+        <button class="tb-btn primary admin" onclick="openModal('admin-broadcast-modal')">📢 Broadcast</button>
+      </div>
+      <div class="content-area">
+
+        <!-- ADMIN HOME -->
+        <div id="admin-home" class="panel active">
+          <div class="stats-row cols-4">
+            <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-val green">847</div><div class="stat-sub">3rd Term · 2024/25</div></div>
+            <div class="stat-card"><div class="stat-label">Fee Collection Today</div><div class="stat-val purple" id="live-fee-today">₦ 0</div><div class="stat-sub">Live · updating</div></div>
+            <div class="stat-card"><div class="stat-label">Outstanding Fees</div><div class="stat-val red">₦ 4.2M</div><div class="stat-sub">128 students owing</div></div>
+            <div class="stat-card"><div class="stat-label">Unread Staff Msgs</div><div class="stat-val amber">18</div><div class="stat-sub">Across all teachers</div></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-hd"><span class="card-title">Today's Activity</span><span class="card-action" onclick="adminNav(document.querySelector('[onclick*=admin-notices]'),'admin-notices')">View all</span></div>
+              <div class="act-item"><div class="act-dot r"></div><div class="act-text"><strong>Bursar</strong> — 8 new fee payments logged this morning</div><div class="act-time">9:41</div></div>
+              <div class="act-item"><div class="act-dot a"></div><div class="act-text"><strong>Mr. Chukwu</strong> — Sent notice to JSS 2A parents</div><div class="act-time">9:10</div></div>
+              <div class="act-item"><div class="act-dot p"></div><div class="act-text"><strong>Ms. Adeola</strong> — Posted biology lab notice</div><div class="act-time">8:55</div></div>
+              <div class="act-item"><div class="act-dot b"></div><div class="act-text"><strong>Parent portal</strong> — 14 parents logged in today</div><div class="act-time">8:30</div></div>
+              <div class="act-item"><div class="act-dot g"></div><div class="act-text"><strong>Exam timetable</strong> published to all students & parents</div><div class="act-time">Yesterday</div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-title">Term Fee Collection Progress</span></div>
+              <div class="prog-row"><div class="prog-hd"><span>JSS Classes (240 students)</span><span>78%</span></div><div class="prog-bar"><div class="prog-fill" style="width:78%;background:var(--g)"></div></div></div>
+              <div class="prog-row"><div class="prog-hd"><span>SS Classes (180 students)</span><span>65%</span></div><div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--blue)"></div></div></div>
+              <div class="prog-row"><div class="prog-hd"><span>Primary Classes (427 students)</span><span>84%</span></div><div class="prog-bar"><div class="prog-fill" style="width:84%;background:var(--gm)"></div></div></div>
+              <div style="font-size:11px;color:var(--txm);margin-top:6px;padding-top:8px;border-top:1px solid var(--br)">Overall collection: <strong style="color:var(--g)">₦ 38.4M of ₦ 46.6M</strong> · 3rd Term target</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Live Fee Payments — Today</span><span class="card-action">₦ counter is live</span></div>
+            <div class="fee-history" id="live-fee-list"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN STAFF -->
+        <div id="admin-staff" class="panel">
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Staff Directory</span><button class="tb-btn primary admin" style="font-size:11px;padding:5px 12px">+ Add Staff</button></div>
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Subject / Role</th><th>Class</th><th>Msgs Today</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#FEF3DC;color:#8B5E00;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">MC</div>Mr. M. Chukwu</div></td><td>Mathematics</td><td>JSS 2A</td><td><span style="color:var(--g);font-weight:600">12</span></td><td><span class="status-badge active">● Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#E8F5EE;color:#1B6B3A;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">FA</div>Ms. F. Adeola</div></td><td>Biology</td><td>SS 2B</td><td><span style="color:var(--g);font-weight:600">7</span></td><td><span class="status-badge active">● Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#EAF1FB;color:#1A56A0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">KO</div>Mr. K. Obi</div></td><td>English</td><td>JSS 3A</td><td><span style="color:var(--g);font-weight:600">4</span></td><td><span class="status-badge active">● Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#EEEDFE;color:#534AB7;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">HA</div>Mrs. H. Adeyemi</div></td><td>HOD Sciences</td><td>All SS</td><td><span style="color:var(--amber);font-weight:600">2</span></td><td><span class="status-badge active">● Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#FDECEA;color:#C0392B;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">KB</div>Mr. K. Bello</div></td><td>Vice Principal</td><td>—</td><td><span style="color:var(--amber);font-weight:600">1</span></td><td><span class="status-badge active">● Active</span></td></tr>
+                <tr><td><div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:50%;background:#F3F4F6;color:#555;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">OA</div>Mr. O. Akinade</div></td><td>Physics</td><td>SS 1A</td><td>0</td><td><span class="status-badge pending">◌ Away</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN FEES -->
+        <div id="admin-fees" class="panel">
+          <div class="fee-hero admin-fee">
+            <div class="fee-label">TOTAL TERM FEES COLLECTED (School-wide)</div>
+            <div class="fee-amount">₦ 38,421,500</div>
+            <div class="fee-row">
+              <span class="fee-pill paid">84% JSS paid</span>
+              <span class="fee-pill">65% SS paid</span>
+              <span class="fee-pill due">128 students owing</span>
+            </div>
+            <div class="fee-progress-wrap">
+              <div class="fee-progress-label"><span>3rd Term Collection</span><span>₦38.4M / ₦46.6M</span></div>
+              <div class="fee-progress-bar"><div class="fee-progress-fill" id="admin-fee-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="fee-breakdown">
+            <div class="fee-item"><div class="fee-item-name">JSS 1–3 (240 students)</div><div class="fee-item-amt">₦ 14,880,000</div><div class="fee-item-status paid">● 78% collected</div></div>
+            <div class="fee-item"><div class="fee-item-name">SS 1–3 (180 students)</div><div class="fee-item-amt">₦ 11,700,000</div><div class="fee-item-status partial">◑ 65% collected</div></div>
+            <div class="fee-item"><div class="fee-item-name">Primary 1–6 (427 students)</div><div class="fee-item-amt">₦ 11,841,500</div><div class="fee-item-status paid">● 84% collected</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Outstanding — Requires Follow-up</span><button class="tb-btn primary admin" style="font-size:11px;padding:5px 12px">📱 SMS all owing parents</button></div>
+            <table class="admin-table">
+              <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Outstanding</th><th>Last Payment</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>Emeka Nwosu</td><td>JSS 2B</td><td>Mr. Nwosu</td><td><strong style="color:var(--red)">₦ 65,000</strong></td><td>Feb 2025</td><td><button class="tb-btn outline" style="font-size:10px;padding:3px 8px" onclick="showToast('SMS sent to Mr. Nwosu')">Send reminder</button></td></tr>
+                <tr><td>Adaeze Onu</td><td>SS 1A</td><td>Mrs. Onu</td><td><strong style="color:var(--red)">₦ 45,000</strong></td><td>Jan 2025</td><td><button class="tb-btn outline" style="font-size:10px;padding:3px 8px" onclick="showToast('SMS sent to Mrs. Onu')">Send reminder</button></td></tr>
+                <tr><td>Tolu Adebayo</td><td>JSS 2A</td><td>Mr. Adebayo</td><td><strong style="color:var(--amber)">₦ 30,000</strong></td><td>Mar 2025</td><td><button class="tb-btn outline" style="font-size:10px;padding:3px 8px" onclick="showToast('SMS sent to Mr. Adebayo')">Send reminder</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN NOTICES -->
+        <div id="admin-notices" class="panel">
+          <div class="filter-bar">
+            <button class="fbtn on admin-color" onclick="filt(this)">All</button>
+            <button class="fbtn" onclick="filt(this)">Urgent</button>
+            <button class="fbtn" onclick="filt(this)">Academic</button>
+            <button class="fbtn" onclick="filt(this)">Events</button>
+            <button class="fbtn" onclick="filt(this)">From Staff</button>
+          </div>
+          <div class="notice-list">
+            <div class="notice-item urgent"><div class="unread-dot"></div><div class="ni-hd"><div class="ni-av" style="background:#FDECEA;color:#C0392B">PA</div><div><div class="ni-from">You (Principal)</div><div class="ni-time">Today · 9:15 AM · Sent to: All Staff + Parents</div></div></div><div class="ni-subj">School closes at 1:00 PM today — water supply disruption</div><div class="ni-preview">Parents have been notified via SMS. All 34 teachers informed. 812/847 students reached.</div><div class="ni-tags"><span class="tag urgent">Urgent</span><span class="tag all">All</span></div></div>
+            <div class="notice-item pinned"><div class="ni-hd"><div class="ni-av" style="background:#EEEDFE;color:#534AB7">AD</div><div><div class="ni-from">Admin Office</div><div class="ni-time">28 Apr · 10:00 AM · Sent to: All</div></div></div><div class="ni-subj">3rd Term examination timetable published — begins May 5th</div><div class="ni-preview">Download from portal. Clash reports due Friday. All class teachers must confirm receipt.</div><div class="ni-tags"><span class="tag event">Event</span><span class="tag academic">Academic</span></div></div>
+            <div class="notice-item event"><div class="ni-hd"><div class="ni-av" style="background:#E8F5EE;color:#1B6B3A">MC</div><div><div class="ni-from">Mr. Chukwu (Mathematics)</div><div class="ni-time">27 Apr · 2:45 PM · JSS 2A Parents</div></div></div><div class="ni-subj">JSS 2A — Algebra assignment due Friday</div><div class="ni-preview">SMS delivered 30/32. 2 failed (no GSM number on file). WhatsApp: 28/32 delivered.</div><div class="ni-tags"><span class="tag academic">Academic</span><span class="tag parents">Parents</span></div></div>
+          </div>
+        </div>
+
+        <!-- ADMIN BROADCAST -->
+        <div id="admin-broadcast" class="panel">
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Compose School-wide Broadcast</span></div>
+            <div class="mf"><label>Broadcast Type</label><select><option>General Announcement</option><option>Emergency / Urgent</option><option>Academic Notice</option><option>Event / Holiday</option><option>Fee Reminder</option></select></div>
+            <div class="mf"><label>Recipients</label><div class="chips"><div class="chip staff sel" onclick="this.classList.toggle('sel')">Staff</div><div class="chip parents sel" onclick="this.classList.toggle('sel')">Parents</div><div class="chip students sel" onclick="this.classList.toggle('sel')">Students</div><div class="chip all" onclick="this.classList.toggle('sel')">All</div></div></div>
+            <div class="mf"><label>Subject / Title</label><input type="text" placeholder="e.g. End of Term Examinations — May 5th to 16th"></div>
+            <div class="mf"><label>Message Body</label><textarea placeholder="Write your message. Will be delivered via in-app notification, SMS, and WhatsApp."></textarea></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:.5rem">
+              <button class="tb-btn outline">Save Draft</button>
+              <button class="tb-btn outline" onclick="showToast('SMS preview ready — 847 recipients')">Preview SMS</button>
+              <button class="tb-btn primary admin" onclick="showToast('✅ Broadcast sent to all 847 students & 680 parents!')">Send Broadcast</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN CHAT (Staff) -->
+        <div id="admin-chat" class="panel">
+          <div class="chat-shell">
+            <div class="chat-list-panel">
+              <div class="cl-hd">Staff Inbox</div>
+              <div class="cl-list">
+                <div class="conv-item selected admin-sel" onclick="switchAdminChat(this,'chukwu')">
+                  <div class="conv-av" style="background:#B86E00">MC</div>
+                  <div class="conv-info"><div class="conv-name">Mr. Chukwu</div><div class="conv-preview">CA breakdown ready sir</div></div>
+                  <div class="conv-badge">2</div>
+                  <div class="conv-time">9:10</div>
+                </div>
+                <div class="conv-item" onclick="switchAdminChat(this,'adeola')">
+                  <div class="conv-av" style="background:var(--gm)">FA</div>
+                  <div class="conv-info"><div class="conv-name">Ms. Adeola</div><div class="conv-preview">Lab equipment issue</div></div>
+                  <div class="conv-badge">1</div>
+                  <div class="conv-time">8:55</div>
+                </div>
+                <div class="conv-item" onclick="switchAdminChat(this,'obi')">
+                  <div class="conv-av" style="background:var(--blue)">KO</div>
+                  <div class="conv-info"><div class="conv-name">Mr. Obi</div><div class="conv-preview">English dept meeting ok</div></div>
+                  <div class="conv-time">Tue</div>
+                </div>
+                <div class="conv-item" onclick="switchAdminChat(this,'vp')">
+                  <div class="conv-av" style="background:var(--red)">KB</div>
+                  <div class="conv-info"><div class="conv-name">VP Bello</div><div class="conv-preview">Sports day coordination</div></div>
+                  <div class="conv-badge">3</div>
+                  <div class="conv-time">Mon</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-pane">
+              <div class="chat-header">
+                <div class="chat-hd-av" id="admin-chat-av" style="background:#B86E00">MC</div>
+                <div><div class="chat-hd-name" id="admin-chat-name">Mr. M. Chukwu</div><div class="chat-hd-sub online" id="admin-chat-sub">Mathematics · JSS 2A · Online</div></div>
+                <div class="chat-hd-actions"><div class="ico-btn" onclick="showToast('Calling...')">📞</div><div class="ico-btn" onclick="showToast('Opening profile')">ℹ️</div></div>
+              </div>
+              <div class="messages" id="admin-chat-msgs">
+                <div class="day-sep"><span>Today</span></div>
+                <div class="bubble recv"><div class="btext">Good morning sir. I've completed the CA breakdown for JSS2A. Shall I share the file via EduTrack or send you a printed copy?</div><div class="bmeta">8:50 AM</div></div>
+                <div class="bubble sent admin-bubble"><div class="btext">Good morning Mr. Chukwu. Please upload it to EduTrack and send me the link. Also ensure the results are on the parent portal by Thursday.</div><div class="bmeta">9:02 AM · Seen</div></div>
+                <div class="bubble recv"><div class="btext">Yes sir. CA breakdown ready — uploaded. Link sent to your email. I'll update the portal tonight after marking period 7 scripts.</div><div class="bmeta">9:10 AM</div></div>
+              </div>
+              <div class="compose-bar">
+                <input class="compose-input" id="admin-chat-input" placeholder="Reply to staff..." onkeypress="if(event.key==='Enter')sendAdminChat()">
+                <button class="send-btn admin-send" onclick="sendAdminChat()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADMIN PARENT MSGS -->
+        <div id="admin-parent-msgs" class="panel">
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Parent Escalations & Inbox</span><span class="card-action">4 unread</span></div>
+            <div class="notice-list">
+              <div class="notice-item urgent"><div class="unread-dot"></div><div class="ni-hd"><div class="ni-av" style="background:#FDECEA;color:#C0392B">EN</div><div><div class="ni-from">Mrs. Nwosu (parent of Emeka, JSS 2B)</div><div class="ni-time">Today · 8:05 AM</div></div></div><div class="ni-subj">Complaint — My son was sent home without prior notice</div><div class="ni-preview">This is the second time. I work far from school and cannot leave at short notice. Please inform us beforehand.</div><div class="ni-tags"><span class="tag urgent">Escalation</span></div></div>
+              <div class="notice-item"><div class="ni-hd"><div class="ni-av" style="background:#EAF1FB;color:#1A56A0">AD</div><div><div class="ni-from">Mr. Adebayo (parent of Tolu, JSS 2A)</div><div class="ni-time">Yesterday · 4:00 PM</div></div></div><div class="ni-subj">Request — Can Tolu join the remedial class this term?</div><div class="ni-preview">His teacher Mr. Chukwu mentioned it. Please confirm fees and schedule.</div><div class="ni-tags"><span class="tag academic">Academic</span></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content-area -->
+    </div><!-- /main-col -->
+  </div><!-- /app-shell -->
+</div><!-- /admin screen -->
+
+
+<!-- ======================== STAFF DASHBOARD ======================== -->
+<div id="screen-staff" class="scr">
+  <div class="app-shell">
+    <div class="sidebar staff">
+      <div class="sb-brand">
+        <div class="sb-logo-row">
+          <div class="sb-logo-icon">SK</div>
+          <div>
+            <div class="sb-app-name">Schoolkit <em>COMMO</em></div>
+            <div class="sb-school">Greenfields Academy, PH</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-user-card">
+        <div class="sb-av" id="staff-av">MC</div>
+        <div>
+          <div class="sb-name" id="staff-name">Mr. M. Chukwu</div>
+          <div class="sb-role" id="staff-dept">Mathematics · JSS 2A</div>
+          <div class="sb-online">Online now</div>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Teacher Hub</div>
+        <div class="nav-item active" onclick="staffNav(this,'staff-home')"><span class="nav-ico">🏠</span>Dashboard</div>
+        <div class="nav-item" onclick="staffNav(this,'staff-noticeboard')"><span class="nav-ico">📌</span>Notice Board<span class="nav-badge" id="staff-notice-badge">2</span></div>
+        <div class="nav-item" onclick="staffNav(this,'staff-chat')"><span class="nav-ico">💬</span>Staff Chat<span class="nav-badge" id="staff-chat-badge">4</span></div>
+        <div class="nav-item" onclick="staffNav(this,'staff-parents')"><span class="nav-ico">👨‍👩‍👧</span>Parent Messages<span class="nav-badge" id="staff-parent-badge">3</span></div>
+        <div class="nav-item" onclick="staffNav(this,'staff-announce')"><span class="nav-ico">📢</span>Announce</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">My Classes</div>
+        <div class="nav-item" id="staff-class-1" onclick="showToast('Opening class view...')"><span class="nav-ico">🎓</span><span id="staff-class-label">JSS 2A</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">SchoolKit Suite</div>
+        <div class="nav-item" onclick="showToast('Opening EduTrack...')"><span class="nav-ico">📚</span>EduTrack</div>
+        <div class="nav-item" onclick="showToast('Opening Results...')"><span class="nav-ico">📊</span>Result Checker</div>
+        <div class="nav-item" onclick="showToast('Opening Portal...')"><span class="nav-ico">🏫</span>Portal</div>
+      </div>
+      <div class="sb-bottom">
+        <button class="logout-btn" onclick="showPortal()">← Switch Portal</button>
+      </div>
+    </div>
+    <div class="main-col">
+      <div class="topbar">
+        <span class="tb-page-title" id="staff-page-title">Dashboard</span>
+        <span class="role-pill staff" id="staff-role-pill">Class Teacher</span>
+        <button class="tb-btn outline" onclick="openModal('staff-notice-modal')">+ Notice</button>
+        <button class="tb-btn primary staff" onclick="openModal('staff-msg-modal')">+ New Message</button>
+      </div>
+      <div class="content-area">
+
+        <!-- STAFF HOME -->
+        <div id="staff-home" class="panel active">
+          <div class="stats-row cols-4">
+            <div class="stat-card"><div class="stat-label">Unread Messages</div><div class="stat-val red" id="staff-unread-val">7</div><div class="stat-sub">from parents & staff</div></div>
+            <div class="stat-card"><div class="stat-label">Notices Posted</div><div class="stat-val green">3</div><div class="stat-sub">this term</div></div>
+            <div class="stat-card"><div class="stat-label">Parent Responses</div><div class="stat-val amber">12</div><div class="stat-sub">awaiting reply</div></div>
+            <div class="stat-card"><div class="stat-label">SMS Delivery Rate</div><div class="stat-val blue">96%</div><div class="stat-sub">last broadcast</div></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-hd"><span class="card-title">Recent Activity</span></div>
+              <div class="act-item"><div class="act-dot r"></div><div class="act-text"><strong>Principal</strong> — Emergency: closes 1 PM today</div><div class="act-time">9:15</div></div>
+              <div class="act-item"><div class="act-dot a"></div><div class="act-text"><strong>Mrs. Eze (parent)</strong> — Re: Chidi's maths score</div><div class="act-time">8:50</div></div>
+              <div class="act-item"><div class="act-dot p"></div><div class="act-text"><strong>HOD Maths</strong> — Staff meeting Thursday 3:30 PM</div><div class="act-time">8:22</div></div>
+              <div class="act-item"><div class="act-dot g"></div><div class="act-text">You posted — <strong>JSS2A Homework reminder</strong></div><div class="act-time">Yesterday</div></div>
+              <div class="act-item"><div class="act-dot b"></div><div class="act-text"><strong>Admin</strong> — 3rd term timetable published</div><div class="act-time">Yesterday</div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-title" id="staff-class-glance">My Class — JSS 2A</span></div>
+              <div class="prog-row"><div class="prog-hd"><span>Parents contacted this term</span><span>24 / 32</span></div><div class="prog-bar"><div class="prog-fill" style="width:75%;background:var(--g)"></div></div></div>
+              <div class="prog-row"><div class="prog-hd"><span>Notices read by students</span><span>29 / 32</span></div><div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--blue)"></div></div></div>
+              <div class="prog-row"><div class="prog-hd"><span>Unanswered parent queries</span><span>3</span></div><div class="prog-bar"><div class="prog-fill" style="width:20%;background:var(--red)"></div></div></div>
+              <div class="prog-row"><div class="prog-hd"><span>SMS delivery rate</span><span>96%</span></div><div class="prog-bar"><div class="prog-fill" style="width:96%;background:var(--gm)"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Quick Actions</span></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+              <div onclick="staffNav(document.querySelector('[onclick*=staff-parents]'),'staff-parents')" style="padding:.9rem;background:var(--bg2);border-radius:var(--r);cursor:pointer;text-align:center;transition:background .15s" onmouseover="this.style.background='var(--gl)'" onmouseout="this.style.background='var(--bg2)'"><div style="font-size:22px;margin-bottom:5px">👨‍👩‍👧</div><div style="font-size:11px;font-weight:600">Message Parent</div></div>
+              <div onclick="staffNav(document.querySelector('[onclick*=staff-chat]'),'staff-chat')" style="padding:.9rem;background:var(--bg2);border-radius:var(--r);cursor:pointer;text-align:center;transition:background .15s" onmouseover="this.style.background='var(--purpl)'" onmouseout="this.style.background='var(--bg2)'"><div style="font-size:22px;margin-bottom:5px">💬</div><div style="font-size:11px;font-weight:600">Staff Chat</div></div>
+              <div onclick="staffNav(document.querySelector('[onclick*=staff-noticeboard]'),'staff-noticeboard')" style="padding:.9rem;background:var(--bg2);border-radius:var(--r);cursor:pointer;text-align:center;transition:background .15s" onmouseover="this.style.background='var(--ambl)'" onmouseout="this.style.background='var(--bg2)'"><div style="font-size:22px;margin-bottom:5px">📌</div><div style="font-size:11px;font-weight:600">Notice Board</div></div>
+              <div onclick="openModal('staff-notice-modal')" style="padding:.9rem;background:var(--bg2);border-radius:var(--r);cursor:pointer;text-align:center;transition:background .15s" onmouseover="this.style.background='var(--gl)'" onmouseout="this.style.background='var(--bg2)'"><div style="font-size:22px;margin-bottom:5px">📢</div><div style="font-size:11px;font-weight:600">Post Notice</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAFF NOTICEBOARD -->
+        <div id="staff-noticeboard" class="panel">
+          <div class="filter-bar">
+            <button class="fbtn on" onclick="filt(this)">All</button>
+            <button class="fbtn" onclick="filt(this)">Pinned</button>
+            <button class="fbtn" onclick="filt(this)">Academic</button>
+            <button class="fbtn" onclick="filt(this)">Events</button>
+            <button class="fbtn" onclick="filt(this)">Urgent</button>
+            <button class="fbtn" onclick="filt(this)">From me</button>
+          </div>
+          <div class="notice-list">
+            <div class="notice-item urgent"><div class="unread-dot"></div><div class="ni-hd"><div class="ni-av" style="background:#FDECEA;color:#C0392B">PA</div><div><div class="ni-from">Principal Adeyemi</div><div class="ni-time">Today · 9:15 AM</div></div></div><div class="ni-subj">School closes at 1:00 PM today — all teachers must remain till 1:30 PM</div><div class="ni-preview">Due to water supply disruption. Parents have been notified via SMS. Please ensure students are orderly during early dismissal.</div><div class="ni-tags"><span class="tag urgent">Urgent</span><span class="tag all">All Staff</span></div></div>
+            <div class="notice-item pinned"><div class="ni-hd"><div class="ni-av" style="background:#EEEDFE;color:#534AB7">HOD</div><div><div class="ni-from">HOD Mathematics</div><div class="ni-time">Yesterday · 8:00 AM</div></div></div><div class="ni-subj">Staff meeting — Thursday 1st May, 3:30 PM (school hall)</div><div class="ni-preview">Agenda: end of term exam schedules, remedial class roster, and new marking scheme for JSSCE. All maths teachers must attend.</div><div class="ni-tags"><span class="tag staff">Staff Only</span><span class="tag pinned">Pinned</span></div></div>
+            <div class="notice-item event"><div class="ni-hd"><div class="ni-av" style="background:#EAF1FB;color:#1A56A0">AD</div><div><div class="ni-from">Admin Office</div><div class="ni-time">28 Apr · 10:00 AM</div></div></div><div class="ni-subj">3rd term examination timetable now available</div><div class="ni-preview">Download from the school portal or collect a printed copy from the admin office. Exams begin Monday 5th May.</div><div class="ni-tags"><span class="tag event">Event</span><span class="tag academic">Academic</span></div></div>
+            <div class="notice-item pinned"><div class="ni-hd"><div class="ni-av" style="background:var(--gl);color:var(--g)" id="nb-my-av">MC</div><div><div class="ni-from" id="nb-my-name">You (Mr. Chukwu)</div><div class="ni-time">27 Apr · 2:45 PM</div></div></div><div class="ni-subj" id="nb-my-subj">JSS 2A — Algebra assignment due Friday</div><div class="ni-preview" id="nb-my-prev">Reminder to all JSS 2A students and parents. SMS delivered 30/32.</div><div class="ni-tags"><span class="tag academic">Academic</span><span class="tag pinned">Pinned</span></div></div>
+          </div>
+        </div>
+
+        <!-- STAFF CHAT (Teacher-to-teacher) -->
+        <div id="staff-chat" class="panel">
+          <div class="chat-shell">
+            <div class="chat-list-panel">
+              <div class="cl-hd">Staff Messages</div>
+              <div class="cl-tabs">
+                <div class="cl-tab on" onclick="staffChatTab(this,'direct')">Direct</div>
+                <div class="cl-tab" onclick="staffChatTab(this,'groups')">Groups</div>
+              </div>
+              <div class="cl-list" id="staff-direct-list">
+                <!-- Populated dynamically -->
+              </div>
+              <div class="cl-list" id="staff-groups-list" style="display:none">
+                <div class="conv-item selected" onclick="this.querySelectorAll('.conv-badge').forEach(b=>b.remove());loadGroupChat('maths-dept')">
+                  <div class="conv-av" style="background:#534AB7">MD</div>
+                  <div class="conv-info"><div class="conv-name">Maths Dept</div><div class="conv-preview">HOD: timetable clash?</div></div>
+                  <div class="conv-badge">2</div>
+                  <div class="conv-time">9:30</div>
+                </div>
+                <div class="conv-item" onclick="loadGroupChat('jss-teachers')">
+                  <div class="conv-av" style="background:var(--g)">JT</div>
+                  <div class="conv-info"><div class="conv-name">JSS Teachers</div><div class="conv-preview">Sports day volunteers needed</div></div>
+                  <div class="conv-badge">1</div>
+                  <div class="conv-time">Mon</div>
+                </div>
+                <div class="conv-item" onclick="loadGroupChat('all-staff')">
+                  <div class="conv-av" style="background:var(--amber)">AS</div>
+                  <div class="conv-info"><div class="conv-name">All Staff</div><div class="conv-preview">Early dismissal today 1PM</div></div>
+                  <div class="conv-time">Today</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-pane">
+              <div class="chat-header">
+                <div class="chat-hd-av" id="staff-chat-av" style="background:#534AB7;color:#fff">HM</div>
+                <div><div class="chat-hd-name" id="staff-chat-name">HOD Maths</div><div class="chat-hd-sub online" id="staff-chat-sub">Head of Dept · Online</div></div>
+                <div class="chat-hd-actions"><div class="ico-btn" onclick="showToast('Calling...')">📞</div><div class="ico-btn">ℹ️</div></div>
+              </div>
+              <div class="messages" id="staff-chat-msgs" style="height:360px">
+                <!-- Populated dynamically -->
+              </div>
+              <div class="compose-bar">
+                <input class="compose-input" id="staff-chat-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendStaffChat()">
+                <button class="send-btn staff-send" onclick="sendStaffChat()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAFF → PARENT MESSAGES -->
+        <div id="staff-parents" class="panel">
+          <div class="filter-bar">
+            <button class="fbtn on" onclick="filt(this)">All</button>
+            <button class="fbtn" onclick="filt(this)">Unread</button>
+            <button class="fbtn" onclick="filt(this)">Awaiting Reply</button>
+            <button class="fbtn" onclick="filt(this)">Replied</button>
+          </div>
+          <div id="staff-parent-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- STAFF ANNOUNCE -->
+        <div id="staff-announce" class="panel">
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Post an Announcement</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:.9rem">
+              <div class="mf"><label>Type</label><select><option>Homework Reminder</option><option>Class Notice</option><option>Academic</option><option>Event</option><option>Urgent</option></select></div>
+              <div class="mf"><label>Recipients</label><div class="chips" style="margin-top:4px"><div class="chip parents sel" onclick="this.classList.toggle('sel')">Parents</div><div class="chip students" onclick="this.classList.toggle('sel')">Students</div><div class="chip staff" onclick="this.classList.toggle('sel')">Staff</div></div></div>
+            </div>
+            <div class="mf"><label>Subject</label><input type="text" id="ann-subj" placeholder="e.g. JSS 2A — Algebra assignment due Friday"></div>
+            <div class="mf"><label>Message</label><textarea placeholder="Write your message. Will be sent via in-app + SMS to selected recipients."></textarea></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:.5rem">
+              <button class="tb-btn outline">Save Draft</button>
+              <button class="tb-btn outline" onclick="showToast('📱 SMS preview ready')">Preview SMS</button>
+              <button class="tb-btn primary staff" onclick="postAnnouncement()">Send Announcement</button>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--txm);margin-bottom:.6rem">Previously sent</div>
+          <div class="notice-list" id="announce-hist">
+            <div class="notice-item pinned"><div class="ni-hd"><div class="ni-av" style="background:var(--gl);color:var(--g)" id="ann-av">MC</div><div><div class="ni-from">You</div><div class="ni-time">27 Apr · 2:45 PM · Sent to: Parents of JSS 2A</div></div></div><div class="ni-subj" id="ann-prev-subj">JSS 2A — Algebra assignment due Friday</div><div class="ni-preview">SMS delivered to 30/32 parents.</div><div class="ni-tags"><span class="tag academic">Academic</span><span style="font-size:10px;padding:2px 8px;border-radius:5px;background:var(--gl);color:var(--g);font-weight:500">30 delivered</span></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PARENT DASHBOARD ======================== -->
+<div id="screen-parent" class="scr">
+  <div class="app-shell">
+    <div class="sidebar parent">
+      <div class="sb-brand">
+        <div class="sb-logo-row">
+          <div class="sb-logo-icon">SK</div>
+          <div>
+            <div class="sb-app-name">Schoolkit <em>COMMO</em></div>
+            <div class="sb-school">Greenfields Academy, PH</div>
+          </div>
+        </div>
+      </div>
+      <div class="sb-user-card">
+        <div class="sb-av" id="parent-av">ME</div>
+        <div>
+          <div class="sb-name" id="parent-name">Mrs. Eze</div>
+          <div class="sb-role" id="parent-child-label">Parent of Chidi Eze · JSS 2A</div>
+          <div class="sb-online">Online now</div>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">My Child</div>
+        <div class="nav-item active" onclick="parentNav(this,'parent-home')"><span class="nav-ico">🏠</span>Home</div>
+        <div class="nav-item" onclick="parentNav(this,'parent-teacher')"><span class="nav-ico">💬</span>Message Teacher<span class="nav-badge" id="parent-msg-badge">1</span></div>
+        <div class="nav-item" onclick="parentNav(this,'parent-notices')"><span class="nav-ico">📌</span>School Notices<span class="nav-badge">3</span></div>
+        <div class="nav-item" onclick="parentNav(this,'parent-fees')"><span class="nav-ico">💰</span>Fees & Payments</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">SchoolKit Suite</div>
+        <div class="nav-item" onclick="showToast('Opening Result Checker...')"><span class="nav-ico">📊</span>Result Checker</div>
+        <div class="nav-item" onclick="showToast('Opening Student Portal...')"><span class="nav-ico">🏫</span>Student Portal</div>
+      </div>
+      <div class="sb-bottom">
+        <button class="logout-btn" onclick="showPortal()">← Switch Portal</button>
+      </div>
+    </div>
+    <div class="main-col">
+      <div class="topbar">
+        <span class="tb-page-title" id="parent-page-title">Parent Home</span>
+        <span class="role-pill parent">Parent / Guardian</span>
+        <button class="tb-btn primary parent" onclick="parentNav(document.querySelector('[onclick*=parent-teacher]'),'parent-teacher')">💬 Message Teacher</button>
+      </div>
+      <div class="content-area">
+
+        <!-- PARENT HOME -->
+        <div id="parent-home" class="panel active">
+          <div class="stats-row cols-3">
+            <div class="stat-card"><div class="stat-label">My Child</div><div class="stat-val blue" id="parent-child-stat" style="font-size:18px;padding-top:4px">Chidi Eze</div><div class="stat-sub" id="parent-class-stat">JSS 2A · 3rd Term</div></div>
+            <div class="stat-card"><div class="stat-label">Fee Balance</div><div class="stat-val red" id="parent-fee-stat">₦ 30,000</div><div class="stat-sub">Outstanding · Due 30 Apr</div></div>
+            <div class="stat-card"><div class="stat-label">New Messages</div><div class="stat-val amber" id="parent-newmsg-stat">1</div><div class="stat-sub">from your child's teacher</div></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-hd"><span class="card-title">Latest from School</span></div>
+              <div class="act-item"><div class="act-dot r"></div><div class="act-text"><strong>School notice</strong> — Early dismissal today at 1:00 PM</div><div class="act-time">9:15</div></div>
+              <div class="act-item"><div class="act-dot a"></div><div class="act-text"><strong id="parent-teacher-notice">Mr. Chukwu</strong> — Algebra homework due Friday</div><div class="act-time">27 Apr</div></div>
+              <div class="act-item"><div class="act-dot b"></div><div class="act-text"><strong>Admin</strong> — 3rd term exam timetable published</div><div class="act-time">28 Apr</div></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-title">Quick Links</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div onclick="parentNav(document.querySelector('[onclick*=parent-teacher]'),'parent-teacher')" style="padding:.75rem 1rem;background:var(--bluel);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:10px;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><span style="font-size:18px">💬</span><div><div style="font-size:12px;font-weight:600;color:var(--blue)">Message class teacher</div><div style="font-size:10px;color:var(--txm)">Send a direct message</div></div></div>
+                <div onclick="parentNav(document.querySelector('[onclick*=parent-fees]'),'parent-fees')" style="padding:.75rem 1rem;background:var(--gl);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:10px;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><span style="font-size:18px">💰</span><div><div style="font-size:12px;font-weight:600;color:var(--g)">Pay outstanding fees</div><div style="font-size:10px;color:var(--txm)">₦ 30,000 remaining</div></div></div>
+                <div onclick="showToast('Opening Result Checker...')" style="padding:.75rem 1rem;background:var(--purpl);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:10px;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'"><span style="font-size:18px">📊</span><div><div style="font-size:12px;font-weight:600;color:var(--purple)">View test results</div><div style="font-size:10px;color:var(--txm)">Latest: CA Maths — 52%</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARENT → TEACHER CHAT -->
+        <div id="parent-teacher" class="panel">
+          <div class="chat-shell">
+            <div class="chat-list-panel">
+              <div class="cl-hd">My Teacher</div>
+              <div class="cl-list">
+                <div class="conv-item selected" id="parent-teacher-conv">
+                  <div class="conv-av" id="parent-teacher-av" style="background:var(--g)">MC</div>
+                  <div class="conv-info">
+                    <div class="conv-name" id="parent-teacher-conv-name">Mr. Chukwu</div>
+                    <div class="conv-preview" id="parent-teacher-conv-preview">Mathematics · JSS 2A</div>
+                  </div>
+                  <div class="conv-badge" id="parent-conv-badge">1</div>
+                </div>
+                <div class="conv-item" style="opacity:.5;cursor:default;padding:.6rem 1rem">
+                  <div style="font-size:10px;color:var(--txm);line-height:1.4">Other teachers are reachable via the school admin office.</div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-pane">
+              <div class="chat-header">
+                <div class="chat-hd-av" id="parent-chat-teacher-av" style="background:var(--g);color:#fff">MC</div>
+                <div>
+                  <div class="chat-hd-name" id="parent-chat-teacher-name">Mr. M. Chukwu</div>
+                  <div class="chat-hd-sub" id="parent-chat-teacher-sub">Mathematics · JSS 2A · Class Teacher</div>
+                </div>
+                <div class="chat-hd-actions"><div class="ico-btn" onclick="showToast('Calling school office...')">📞</div></div>
+              </div>
+              <div class="messages" id="parent-teacher-msgs" style="height:360px">
+                <!-- Populated dynamically from localStorage -->
+              </div>
+              <div class="compose-bar">
+                <input class="compose-input" id="parent-chat-input" placeholder="Message your child's teacher..." onkeypress="if(event.key==='Enter')sendParentMessage()">
+                <button class="send-btn parent-send" onclick="sendParentMessage()">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARENT NOTICES -->
+        <div id="parent-notices" class="panel">
+          <div class="notice-list">
+            <div class="notice-item urgent"><div class="unread-dot"></div><div class="ni-hd"><div class="ni-av" style="background:#FDECEA;color:#C0392B">PA</div><div><div class="ni-from">Greenfields Academy</div><div class="ni-time">Today · 9:15 AM</div></div></div><div class="ni-subj">Early Dismissal Today — School closes 1:00 PM</div><div class="ni-preview">Due to a water supply disruption, school will close at 1:00 PM today. Please arrange to pick up your child on time. A meal will still be served before dismissal.</div><div class="ni-tags"><span class="tag urgent">Urgent</span></div></div>
+            <div class="notice-item academic"><div class="ni-hd"><div class="ni-av" style="background:#E8F5EE;color:#1B6B3A" id="parent-notice-av">MC</div><div><div class="ni-from" id="parent-notice-from">Mr. Chukwu (Mathematics)</div><div class="ni-time" id="parent-notice-time">27 Apr · 2:45 PM</div></div></div><div class="ni-subj" id="parent-notice-subj">JSS 2A — Algebra assignment due Friday</div><div class="ni-preview">Please remind your child to complete and submit the algebra worksheet by Friday. This contributes to 3rd term CA.</div><div class="ni-tags"><span class="tag academic">Academic</span></div></div>
+            <div class="notice-item event"><div class="ni-hd"><div class="ni-av" style="background:#EAF1FB;color:#1A56A0">AD</div><div><div class="ni-from">Admin Office</div><div class="ni-time">28 Apr · 10:00 AM</div></div></div><div class="ni-subj">3rd Term Examinations — May 5th to 16th</div><div class="ni-preview">Please ensure your child has all required stationery and is present by 7:30 AM on exam days. The full timetable is available on the student portal.</div><div class="ni-tags"><span class="tag event">Event</span></div></div>
+          </div>
+        </div>
+
+        <!-- PARENT FEES -->
+        <div id="parent-fees" class="panel">
+          <div class="fee-hero">
+            <div class="fee-label">MY CHILD'S FEE STATUS — 3RD TERM 2024/25</div>
+            <div class="fee-amount" id="parent-fee-amt">₦ 30,000</div>
+            <div style="font-size:13px;opacity:.7;margin-top:4px">Outstanding balance for <span id="parent-fee-child">Chidi Eze</span></div>
+            <div class="fee-row">
+              <span class="fee-pill paid">✓ ₦ 95,000 paid</span>
+              <span class="fee-pill due">⚠ ₦ 30,000 due</span>
+            </div>
+            <div class="fee-progress-wrap">
+              <div class="fee-progress-label"><span>Term fee paid</span><span>₦ 95,000 / ₦ 125,000</span></div>
+              <div class="fee-progress-bar"><div class="fee-progress-fill" id="parent-fee-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="fee-breakdown">
+            <div class="fee-item"><div class="fee-item-name">Tuition Fee</div><div class="fee-item-amt">₦ 75,000</div><div class="fee-item-status paid">✓ Paid</div></div>
+            <div class="fee-item"><div class="fee-item-name">Development Levy</div><div class="fee-item-amt">₦ 20,000</div><div class="fee-item-status paid">✓ Paid</div></div>
+            <div class="fee-item"><div class="fee-item-name">Exam Fee</div><div class="fee-item-amt">₦ 30,000</div><div class="fee-item-status due">⚠ Outstanding</div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-title">Payment History</span></div>
+            <div class="fee-history">
+              <div class="fee-hist-item"><div class="fhi-dot" style="background:var(--g)"></div><div class="fhi-desc">Tuition Fee — 3rd Term</div><div class="fhi-date">12 Jan 2025</div><div class="fhi-amt">₦ 75,000</div><div class="fhi-method">Bank Transfer</div></div>
+              <div class="fee-hist-item"><div class="fhi-dot" style="background:var(--g)"></div><div class="fhi-desc">Development Levy</div><div class="fhi-date">18 Jan 2025</div><div class="fhi-amt">₦ 20,000</div><div class="fhi-method">POS</div></div>
+              <div class="fee-hist-item"><div class="fhi-dot" style="background:var(--red)"></div><div class="fhi-desc">Exam Fee — NOT YET PAID</div><div class="fhi-date">Due: 30 Apr</div><div class="fhi-amt" style="color:var(--red)">₦ 30,000</div><div style="font-size:10px;padding:2px 7px;border-radius:5px;background:var(--redl);color:var(--red);font-weight:500">Pending</div></div>
+            </div>
+          </div>
+          <button class="pay-now-btn" onclick="openModal('pay-modal')">💳 Pay ₦ 30,000 Now — Exam Fee</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== MODALS ======================== -->
+<div id="admin-notice-modal" class="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-title">Post School Notice</span><button class="modal-close" onclick="closeModal('admin-notice-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Notice Type</label><select><option>General</option><option>Urgent</option><option>Academic</option><option>Event</option></select></div>
+      <div class="mf"><label>Recipients</label><div class="chips"><div class="chip staff sel" onclick="this.classList.toggle('sel')">Staff</div><div class="chip parents sel" onclick="this.classList.toggle('sel')">Parents</div><div class="chip students" onclick="this.classList.toggle('sel')">Students</div></div></div>
+      <div class="mf"><label>Subject</label><input type="text" placeholder="Notice subject"></div>
+      <div class="mf"><label>Body</label><textarea></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="tb-btn outline" onclick="closeModal('admin-notice-modal')">Cancel</button><button class="tb-btn primary admin" onclick="closeModal('admin-notice-modal');showToast('✅ Notice posted to all recipients!')">Post Notice</button></div>
+  </div>
+</div>
+<div id="admin-broadcast-modal" class="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-title">📢 School-wide Broadcast</span><button class="modal-close" onclick="closeModal('admin-broadcast-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Broadcast via</label><div style="display:flex;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" checked style="width:auto"> In-App</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" checked style="width:auto"> SMS</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" style="width:auto"> WhatsApp</label></div></div>
+      <div class="mf"><label>Message</label><textarea placeholder="Write your broadcast message..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="tb-btn outline" onclick="closeModal('admin-broadcast-modal')">Cancel</button><button class="tb-btn primary admin" onclick="closeModal('admin-broadcast-modal');showToast('📢 Broadcast sent to 847 students & 680 parents!')">Send Broadcast</button></div>
+  </div>
+</div>
+<div id="staff-notice-modal" class="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-title">Post Announcement</span><button class="modal-close" onclick="closeModal('staff-notice-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Type</label><select><option>Homework Reminder</option><option>Class Notice</option><option>Event</option><option>Urgent</option></select></div>
+      <div class="mf"><label>Recipients</label><div class="chips"><div class="chip parents sel" onclick="this.classList.toggle('sel')">Parents</div><div class="chip students" onclick="this.classList.toggle('sel')">Students</div><div class="chip staff" onclick="this.classList.toggle('sel')">Staff</div></div></div>
+      <div class="mf"><label>Subject</label><input type="text" placeholder="Short subject line"></div>
+      <div class="mf"><label>Message</label><textarea placeholder="Your message..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="tb-btn outline" onclick="closeModal('staff-notice-modal')">Cancel</button><button class="tb-btn primary staff" onclick="closeModal('staff-notice-modal');showToast('Notice posted & sent!')">Post Notice</button></div>
+  </div>
+</div>
+<div id="staff-msg-modal" class="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-title">New Message to Parent</span><button class="modal-close" onclick="closeModal('staff-msg-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Select Parent</label><select id="msg-parent-select"></select></div>
+      <div class="mf"><label>Message</label><textarea placeholder="Write your message to this parent..."></textarea></div>
+      <div class="mf"><label>Send via</label><div style="display:flex;gap:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" checked style="width:auto"> In-App</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" checked style="width:auto"> SMS</label><label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" style="width:auto"> WhatsApp</label></div></div>
+    </div>
+    <div class="modal-footer"><button class="tb-btn outline" onclick="closeModal('staff-msg-modal')">Cancel</button><button class="tb-btn primary staff" onclick="closeModal('staff-msg-modal');showToast('Message sent to parent!')">Send</button></div>
+  </div>
+</div>
+<div id="pay-modal" class="modal-wrap">
+  <div class="modal">
+    <div class="modal-hd"><span class="modal-title">💳 Pay Exam Fee</span><button class="modal-close" onclick="closeModal('pay-modal')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--bg2);border-radius:var(--r);padding:1rem;margin-bottom:1rem;text-align:center"><div style="font-size:11px;color:var(--txm);margin-bottom:4px">Amount due</div><div style="font-size:32px;font-weight:700;color:var(--g)">₦ 30,000</div><div style="font-size:11px;color:var(--txm)">Exam Fee · 3rd Term 2024/25</div></div>
+      <div class="mf"><label>Payment Method</label><select><option>Bank Transfer (GTBank)</option><option>Debit/Credit Card</option><option>Pay with Flutterwave</option><option>Pay with Paystack</option></select></div>
+      <div class="mf"><label>Payer Name</label><input type="text" value="Mrs. Eze" placeholder="Your full name"></div>
+    </div>
+    <div class="modal-footer"><button class="tb-btn outline" onclick="closeModal('pay-modal')">Cancel</button><button class="tb-btn primary parent" onclick="closeModal('pay-modal');showToast('✅ Payment of ₦30,000 successful! Receipt sent to your email.')">Pay Now ₦ 30,000</button></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SHARED DATA MODEL (localStorage "database")
+// ============================================================
+const TEACHERS = {
+  chukwu: {
+    id:'chukwu', initials:'MC', name:'Mr. M. Chukwu', subject:'Mathematics', classLabel:'JSS 2A',
+    color:'#B86E00', bg:'#FEF3DC', role:'Class Teacher',
+    parents:[
+      {id:'eze', name:'Mrs. Eze', child:'Chidi Eze', class:'JSS 2A', initials:'EZ', color:'#8B5E00', bg:'#FEF3DC'},
+      {id:'adebayo', name:'Mr. Adebayo', child:'Tolu Adebayo', class:'JSS 2A', initials:'AD', color:'#B86E00', bg:'#FAEEDA'}
+    ],
+    staffChats:{
+      'hod': {name:'HOD Maths', sub:'Head of Dept', initials:'HM', color:'#fff', bg:'#534AB7', messages:[
+        {sent:false, text:'Good morning Chukwu. Please prepare the CA breakdown for JSS2 — meeting is Thursday 3:30 PM.', time:'8:22 AM'},
+        {sent:true, text:'Good morning sir. Yes, I will be available. I\'ll prepare the CA summary.', time:'8:35 AM'},
+        {sent:false, text:'Perfect. Also remind JSS2A parents about remedial class registration. Deadline is Friday.', time:'8:40 AM'},
+        {sent:true, text:'Understood. I sent messages to most parents yesterday. Will follow up via COMMO today.', time:'8:44 AM'},
+      ]},
+      'adeola': {name:'Ms. F. Adeola', sub:'Biology · SS 2B', initials:'FA', color:'#fff', bg:'#2D8C52', messages:[
+        {sent:false, text:'Good morning Chukwu. Do you know if the science lab will be free on Wednesday afternoon?', time:'Mon 10:00'},
+        {sent:true, text:'Morning Adeola. I think SS 1A has practicals till 2 PM. After that it should be free.', time:'Mon 10:15'},
+        {sent:false, text:'Thank you! I\'ll book it from 2:30. Are you coming to the staff meeting Thursday?', time:'Mon 10:18'},
+        {sent:true, text:'Yes, I have to present the JSS2 CA breakdown. Should be interesting!', time:'Mon 10:20'},
+      ]},
+      'obi': {name:'Mr. K. Obi', sub:'English · JSS 3A', initials:'KO', color:'#fff', bg:'#1A56A0', messages:[
+        {sent:false, text:'Chukwu, are you on the inter-house sports committee? VP asked me to get volunteers.', time:'Tue 12:00'},
+        {sent:true, text:'I signed up as a timekeeper. What role are you taking?', time:'Tue 12:08'},
+        {sent:false, text:'Marshal duty at the track. It will be a long day but good fun.', time:'Tue 12:10'},
+      ]},
+      'balogun': {name:'Mrs. Balogun', sub:'Physics · SS 1A', initials:'MB', color:'#fff', bg:'#B86E00', messages:[
+        {sent:false, text:'Good afternoon. Just wanted to remind you — the physics-maths crossover topics for SS1 exam need alignment. Can we sync up?', time:'Yesterday 2:30'},
+        {sent:true, text:'Good idea. How about Wednesday at break time in the staffroom?', time:'Yesterday 2:45'},
+        {sent:false, text:'Perfect. I\'ll bring the SS1 maths scheme.', time:'Yesterday 2:47'},
+      ]},
+    },
+    parentChats:{
+      eze:[
+        {sent:false, text:'Good morning sir. Please how did Chidi do in the last maths test? We are worried at home.', time:'9:02 AM'},
+        {sent:true, text:'Good morning Mrs. Eze. Chidi scored 52% on the CA test. He struggles with algebra. Remedial classes run Tuesdays and Thursdays.', time:'9:10 AM'},
+        {sent:false, text:'Thank you sir. Please send the registration details. God bless you.', time:'9:14 AM'},
+      ],
+      adebayo:[
+        {sent:false, text:'Good day sir. Is there a way to view Tolu\'s test scores online? A friend mentioned a result portal.', time:'Tue 12:10'},
+        {sent:true, text:'Good day Mr. Adebayo. Yes! You can view all scores via Result Checker in the SchoolKit suite. Log in with credentials sent at registration.', time:'Tue 12:40'},
+      ],
+    }
+  },
+  adeola: {
+    id:'adeola', initials:'FA', name:'Ms. F. Adeola', subject:'Biology', classLabel:'SS 2B',
+    color:'#1B6B3A', bg:'#E8F5EE', role:'Class Teacher',
+    parents:[
+      {id:'okafor', name:'Mr. Okafor', child:'Ngozi Okafor', class:'SS 2B', initials:'OK', color:'#1A56A0', bg:'#EAF1FB'},
+      {id:'salami', name:'Mrs. Salami', child:'Bisi Salami', class:'SS 2B', initials:'SA', color:'#534AB7', bg:'#EEEDFE'}
+    ],
+    staffChats:{
+      'chukwu': {name:'Mr. M. Chukwu', sub:'Mathematics · JSS 2A', initials:'MC', color:'#fff', bg:'#B86E00', messages:[
+        {sent:true, text:'Good morning Chukwu. Do you know if the science lab will be free Wednesday afternoon?', time:'Mon 10:00'},
+        {sent:false, text:'Morning Adeola. SS 1A has practicals till 2 PM. After that it should be free.', time:'Mon 10:15'},
+        {sent:true, text:'Thank you! I\'ll book it from 2:30. Are you coming to the staff meeting Thursday?', time:'Mon 10:18'},
+        {sent:false, text:'Yes, I have to present the JSS2 CA breakdown. Should be interesting!', time:'Mon 10:20'},
+      ]},
+      'obi': {name:'Mr. K. Obi', sub:'English · JSS 3A', initials:'KO', color:'#fff', bg:'#1A56A0', messages:[
+        {sent:true, text:'Mr. Obi, have you seen the new exam timetable? Biology and Literature clash on Tuesday May 6th.', time:'Today 9:30'},
+        {sent:false, text:'Oh no! I was wondering about that. I\'ll report it to admin today. They need clash reports by Friday.', time:'Today 9:35'},
+        {sent:true, text:'Please do. I have SS2B writing literature. I can\'t move my biology exam.', time:'Today 9:37'},
+        {sent:false, text:'Understood. I\'ll flag it as priority. VP usually handles these quickly.', time:'Today 9:40'},
+      ]},
+      'hod': {name:'HOD Sciences', sub:'Head of Sciences Dept.', initials:'HS', color:'#fff', bg:'#0B7D8A', messages:[
+        {sent:false, text:'Ms. Adeola, the new biology textbooks have arrived. Please collect from the store before Thursday.', time:'Yesterday 11:00'},
+        {sent:true, text:'Thank you ma. I\'ll collect them Wednesday morning and distribute to SS2B on Thursday.', time:'Yesterday 11:20'},
+        {sent:false, text:'Good. Also the lab equipment request you submitted — it\'s been approved. Delivery next week.', time:'Yesterday 11:22'},
+        {sent:true, text:'That\'s wonderful news! The students will be excited for the dissection practical.', time:'Yesterday 11:25'},
+      ]},
+    },
+    parentChats:{
+      okafor:[
+        {sent:false, text:'Good afternoon ma. I was told Ngozi missed some classes last week. Can you confirm her attendance?', time:'Mon 2:30'},
+        {sent:true, text:'Good afternoon Mr. Okafor. Ngozi was absent Tuesday and Wednesday last week. She\'s been present since. Is everything okay?', time:'Mon 3:10'},
+        {sent:false, text:'Yes she had a brief illness. Thank you for the update. Please inform me if it happens again.', time:'Mon 3:45'},
+        {sent:true, text:'Of course. Ngozi is a bright student. Please ensure she catches up on the notes she missed — I\'ve uploaded them to the portal.', time:'Mon 4:00'},
+      ],
+      salami:[
+        {sent:true, text:'Good morning Mrs. Salami. Bisi has shown great improvement in the last biology practical. She scored 88%. Well done to her!', time:'Wed 8:00'},
+        {sent:false, text:'Thank you so much ma! She worked very hard. We are very proud. Please keep motivating her.', time:'Wed 9:10'},
+        {sent:true, text:'Absolutely. She has real potential in the sciences. I\'d recommend she considers the science stream for A-levels.', time:'Wed 9:15'},
+        {sent:false, text:'We will discuss it with her. God bless you ma!', time:'Wed 9:20'},
+      ]
+    }
+  },
+  obi: {
+    id:'obi', initials:'KO', name:'Mr. K. Obi', subject:'English Language', classLabel:'JSS 3A',
+    color:'#1A56A0', bg:'#EAF1FB', role:'Class Teacher',
+    parents:[
+      {id:'ibrahim', name:'Mrs. Ibrahim', child:'Fatima Ibrahim', class:'JSS 3A', initials:'IB', color:'#1B6B3A', bg:'#E8F5EE'},
+      {id:'johnson', name:'Mr. Johnson', child:'Emeka Johnson', class:'JSS 3A', initials:'JO', color:'#534AB7', bg:'#EEEDFE'}
+    ],
+    staffChats:{
+      'chukwu': {name:'Mr. M. Chukwu', sub:'Mathematics · JSS 2A', initials:'MC', color:'#fff', bg:'#B86E00', messages:[
+        {sent:false, text:'Chukwu, are you on the inter-house sports committee? VP asked me to get volunteers.', time:'Tue 12:00'},
+        {sent:true, text:'I signed up as a timekeeper. What role are you taking?', time:'Tue 12:08'},
+        {sent:false, text:'I\'m doing marshal duty at the track. It will be a long day but good fun.', time:'Tue 12:10'},
+      ]},
+      'adeola': {name:'Ms. F. Adeola', sub:'Biology · SS 2B', initials:'FA', color:'#fff', bg:'#2D8C52', messages:[
+        {sent:false, text:'Mr. Obi, have you seen the new exam timetable? Biology and Literature clash on Tuesday May 6th.', time:'Today 9:30'},
+        {sent:true, text:'Oh no! I was wondering about that. I\'ll report it to admin today. They need clash reports by Friday.', time:'Today 9:35'},
+        {sent:false, text:'Please do. I have SS2B writing literature. I can\'t move my biology exam.', time:'Today 9:37'},
+        {sent:true, text:'Understood. I\'ll flag it as priority. VP usually handles these quickly.', time:'Today 9:40'},
+      ]},
+      'vp': {name:'VP Academic', sub:'Vice Principal (Academic)', initials:'KB', color:'#fff', bg:'#C0392B', messages:[
+        {sent:false, text:'Mr. Obi, please submit your JSS3A end-of-term report by Friday. Also we need the reading list for next term by then.', time:'Mon 9:00'},
+        {sent:true, text:'Good morning sir. I will submit both by Thursday evening. Already halfway done with the reports.', time:'Mon 9:20'},
+        {sent:false, text:'Good. Also remind JSS3A about the English debate competition on May 10th. We need 4 students.', time:'Mon 9:22'},
+        {sent:true, text:'Already shortlisted 6 students. Will have the team ready by Wednesday after tryouts.', time:'Mon 9:30'},
+      ]},
+    },
+    parentChats:{
+      ibrahim:[
+        {sent:true, text:'Good morning Mrs. Ibrahim. I\'m reaching out regarding Fatima\'s homework. She has not turned in the last two assignments. Please encourage her to submit before Friday.', time:'Yesterday 8:00'},
+        {sent:false, text:'Thank you for letting me know sir. I will speak with her immediately. She will submit by Thursday.', time:'Yesterday 9:30'},
+        {sent:true, text:'Thank you. Fatima is very capable — she just needs consistency. She scored well in the last class test.', time:'Yesterday 9:45'},
+        {sent:false, text:'We appreciate your patience sir. God bless you and the school.', time:'Yesterday 10:00'},
+      ],
+      johnson:[
+        {sent:false, text:'Good morning Mr. Obi. Emeka says he lost his English textbook. Can he get a replacement copy?', time:'Fri 7:45'},
+        {sent:true, text:'Good morning Mr. Johnson. Yes, spare copies are available at the school bookshop for ₦ 2,500. Tell Emeka to come see me for the reference number.', time:'Fri 8:10'},
+        {sent:false, text:'Okay, I will send him to you. Thank you very much sir!', time:'Fri 8:15'},
+      ]
+    }
+  }
+};
+
+const PARENT_MAP = {
+  eze: { teacherId:'chukwu', parentId:'eze', parentName:'Mrs. Eze', childName:'Chidi Eze', class:'JSS 2A', initials:'ME', feeAmt:'₦ 30,000' },
+  okafor: { teacherId:'adeola', parentId:'okafor', parentName:'Mr. Okafor', childName:'Ngozi Okafor', class:'SS 2B', initials:'MO', feeAmt:'₦ 0' },
+  ibrahim: { teacherId:'obi', parentId:'ibrahim', parentName:'Mrs. Ibrahim', childName:'Fatima Ibrahim', class:'JSS 3A', initials:'MI', feeAmt:'₦ 15,000' },
+};
+
+let currentTeacher = null;
+let currentParent = null;
+let currentStaffChat = null;
+let activeStaffChatGroup = null;
+
+// ============================================================
+// LOCALSTORAGE HELPERS
+// ============================================================
+function lsKey(teacherId, parentId){ return `sk_chat_${teacherId}_${parentId}`; }
+function getChat(teacherId, parentId){
+  const raw = localStorage.getItem(lsKey(teacherId, parentId));
+  if(raw) return JSON.parse(raw);
+  // Seed from TEACHERS data
+  const teacher = TEACHERS[teacherId];
+  if(!teacher) return [];
+  const msgs = teacher.parentChats[parentId] || [];
+  saveChat(teacherId, parentId, msgs);
+  return msgs;
+}
+function saveChat(teacherId, parentId, msgs){
+  localStorage.setItem(lsKey(teacherId, parentId), JSON.stringify(msgs));
+}
+function addMessage(teacherId, parentId, text, sent){
+  const msgs = getChat(teacherId, parentId);
+  const now = new Date();
+  const t = now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  msgs.push({sent, text, time:t});
+  saveChat(teacherId, parentId, msgs);
+  return msgs;
+}
+
+// ============================================================
+// SCREEN ROUTING
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function showPortal(){ showScreen('screen-portal'); }
+function goLogin(type){
+  showScreen(`screen-${type}-login`);
+}
+
+// ============================================================
+// ADMIN LOGIN
+// ============================================================
+const ADMIN_ROLES = {
+  principal: {name:'Principal Adeyemi', initials:'PA', role:'School Principal', pill:'Principal'},
+  vp: {name:'Mr. K. Bello', initials:'KB', role:'Vice Principal (Academic)', pill:'Vice Principal'},
+  bursar: {name:'Mrs. O. Kalu', initials:'OK', role:'Bursar', pill:'Bursar'},
+  admin: {name:'Admin Officer', initials:'AO', role:'Admin Office', pill:'Admin Officer'}
+};
+function doAdminLogin(){
+  const role = document.getElementById('admin-role').value;
+  const r = ADMIN_ROLES[role];
+  document.getElementById('admin-av').textContent = r.initials;
+  document.getElementById('admin-name').textContent = r.name;
+  document.getElementById('admin-role-label').textContent = r.role;
+  document.getElementById('admin-role-pill').textContent = r.pill;
+  showScreen('screen-admin');
+  // Animate fee fill
+  setTimeout(()=>{ document.getElementById('admin-fee-fill').style.width='82%'; }, 400);
+  startLiveFeeCounter();
+}
+function adminNav(el, panelId){
+  el.closest('.sidebar').querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('screen-admin').querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  const titles = {'admin-home':'Overview Dashboard','admin-staff':'Staff Directory','admin-fees':'Fee Tracker & Collection','admin-notices':'Notice Board','admin-broadcast':'Broadcast Centre','admin-chat':'Staff Inbox','admin-parent-msgs':'Parent Messages'};
+  document.getElementById('admin-page-title').textContent = titles[panelId]||panelId;
+}
+function switchAdminChat(el, who){
+  el.closest('.cl-list').querySelectorAll('.conv-item').forEach(c=>{c.classList.remove('selected');c.classList.remove('admin-sel')});
+  el.classList.add('selected');el.classList.add('admin-sel');
+  if(el.querySelector('.conv-badge'))el.querySelector('.conv-badge').remove();
+  const data = {
+    chukwu:{name:'Mr. M. Chukwu',sub:'Mathematics · JSS 2A · Online',av:'MC',bg:'#B86E00'},
+    adeola:{name:'Ms. F. Adeola',sub:'Biology · SS 2B · Online',av:'FA',bg:'#2D8C52'},
+    obi:{name:'Mr. K. Obi',sub:'English · JSS 3A · Away',av:'KO',bg:'#1A56A0'},
+    vp:{name:'VP Bello',sub:'Vice Principal · Online',av:'KB',bg:'#C0392B'}
+  }[who];
+  document.getElementById('admin-chat-av').textContent=data.av;
+  document.getElementById('admin-chat-av').style.background=data.bg;
+  document.getElementById('admin-chat-name').textContent=data.name;
+  document.getElementById('admin-chat-sub').textContent=data.sub;
+}
+function sendAdminChat(){
+  const inp=document.getElementById('admin-chat-input');
+  const txt=inp.value.trim(); if(!txt)return;
+  const msgs=document.getElementById('admin-chat-msgs');
+  const now=new Date(), t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const b=document.createElement('div'); b.className='bubble sent admin-bubble';
+  b.innerHTML=`<div class="btext">${txt}</div><div class="bmeta">${t}</div>`;
+  msgs.appendChild(b); msgs.scrollTop=msgs.scrollHeight; inp.value='';
+}
+
+// ============================================================
+// STAFF LOGIN
+// ============================================================
+function doStaffLogin(){
+  const sel = document.getElementById('staff-role-select').value;
+  const t = TEACHERS[sel]; if(!t) return;
+  currentTeacher = t;
+  document.getElementById('staff-av').textContent = t.initials;
+  document.getElementById('staff-av').style.color = t.color;
+  document.getElementById('staff-av').style.background = t.bg;
+  document.getElementById('staff-name').textContent = t.name;
+  document.getElementById('staff-dept').textContent = `${t.subject} · ${t.classLabel}`;
+  document.getElementById('staff-class-label').textContent = t.classLabel;
+  document.getElementById('staff-role-pill').textContent = t.role;
+  document.getElementById('staff-class-glance').textContent = `My Class — ${t.classLabel}`;
+  // Noticeboard - personalise "from me"
+  document.getElementById('nb-my-av').textContent = t.initials;
+  document.getElementById('nb-my-name').textContent = `You (${t.name.split(' ').slice(-1)[0]})`;
+  // Populate staff chat list
+  populateStaffChatList();
+  // Populate parent message cards
+  populateParentCards();
+  // Populate parent msg modal select
+  const sel2 = document.getElementById('msg-parent-select');
+  sel2.innerHTML = t.parents.map(p=>`<option value="${p.id}">${p.name} — ${p.child} (${p.class})</option>`).join('');
+  // Ann av
+  document.getElementById('ann-av').textContent = t.initials;
+  showScreen('screen-staff');
+  // Auto-load first staff chat
+  loadStaffChat('hod');
+  // Simulate incoming message after 8s
+  setTimeout(()=>simulateIncomingStaffMsg(), 8000);
+}
+function staffNav(el, panelId){
+  el.closest('.sidebar').querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('screen-staff').querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  const titles={'staff-home':'Dashboard','staff-noticeboard':'Notice Board','staff-chat':'Staff Chat','staff-parents':'Parent Messages','staff-announce':'Announcements'};
+  document.getElementById('staff-page-title').textContent = titles[panelId]||panelId;
+}
+
+function populateStaffChatList(){
+  const t = currentTeacher;
+  const list = document.getElementById('staff-direct-list');
+  list.innerHTML='';
+  const chats = t.staffChats;
+  let first = true;
+  Object.entries(chats).forEach(([key,chat])=>{
+    const unread = first ? 2 : (Math.random()>.5?1:0);
+    const div = document.createElement('div');
+    div.className = `conv-item${first?' selected':''}`;
+    div.setAttribute('data-chatkey', key);
+    div.innerHTML = `<div class="conv-av" style="background:${chat.bg}">${chat.initials}</div><div class="conv-info"><div class="conv-name">${chat.name}</div><div class="conv-preview">${chat.messages[chat.messages.length-1].text.substring(0,32)}...</div></div>${unread?`<div class="conv-badge">${unread}</div>`:''}<div class="conv-time">${chat.messages[chat.messages.length-1].time}</div>`;
+    div.onclick = function(){
+      document.getElementById('staff-direct-list').querySelectorAll('.conv-item').forEach(c=>c.classList.remove('selected'));
+      div.classList.add('selected');
+      if(div.querySelector('.conv-badge'))div.querySelector('.conv-badge').remove();
+      loadStaffChat(key);
+    };
+    list.appendChild(div);
+    first=false;
+  });
+}
+
+function loadStaffChat(key){
+  const t = currentTeacher;
+  const chat = t.staffChats[key];
+  if(!chat)return;
+  currentStaffChat = key;
+  document.getElementById('staff-chat-av').textContent = chat.initials;
+  document.getElementById('staff-chat-av').style.background = chat.bg;
+  document.getElementById('staff-chat-name').textContent = chat.name;
+  document.getElementById('staff-chat-sub').textContent = chat.sub+' · Online';
+  const msgs = document.getElementById('staff-chat-msgs');
+  msgs.innerHTML = '<div class="day-sep"><span>Today</span></div>';
+  chat.messages.forEach(m=>{
+    const b = document.createElement('div');
+    b.className = `bubble ${m.sent?'sent':'recv'}`;
+    b.innerHTML=`<div class="btext">${m.text}</div><div class="bmeta">${m.time}${m.sent?' · Seen':''}</div>`;
+    msgs.appendChild(b);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function loadGroupChat(key){
+  const groups = {
+    'maths-dept':[
+      {sent:false,from:'HOD',text:'Team, please review the timetable clash for Maths SS1 and SS2. We need clash reports by Friday.',time:'9:30'},
+      {sent:true,from:'You',text:'I flagged it already. SS1 exam clashes with physics on Wednesday. I can move to Thursday if available.',time:'9:35'},
+      {sent:false,from:'Mrs. Balogun',text:'Thursday works for me. My physics exam is Wednesday morning only.',time:'9:38'},
+    ],
+    'jss-teachers':[
+      {sent:false,from:'VP',text:'JSS teachers — please volunteer for sports day marshal duty. We need at least 6. Reply here to confirm.',time:'Mon 10:00'},
+      {sent:true,from:'You',text:'I\'m available as timekeeper at the athletics track.',time:'Mon 10:15'},
+      {sent:false,from:'Mr. Obi',text:'I\'ll do marshal duty at the main field.',time:'Mon 10:20'},
+    ],
+    'all-staff':[
+      {sent:false,from:'Principal',text:'Dear all, school closes at 1:00 PM today due to water supply disruption. All teachers must remain till 1:30 PM for dismissal control.',time:'9:15'},
+    ]
+  };
+  const msgs = document.getElementById('staff-chat-msgs');
+  msgs.innerHTML = '<div class="day-sep"><span>Today</span></div>';
+  (groups[key]||[]).forEach(m=>{
+    const b = document.createElement('div');
+    b.className = `bubble ${m.sent?'sent':'recv'}`;
+    b.innerHTML=`<div class="btext">${!m.sent?`<span style="font-size:10px;font-weight:700;color:var(--gm);display:block;margin-bottom:2px">${m.from}</span>`:''}${m.text}</div><div class="bmeta">${m.time}</div>`;
+    msgs.appendChild(b);
+  });
+  msgs.scrollTop = msgs.scrollHeight;
+  const names = {'maths-dept':'Mathematics Dept','jss-teachers':'JSS Teachers','all-staff':'All Staff'};
+  const bgs = {'maths-dept':'#534AB7','jss-teachers':'#1B6B3A','all-staff':'#B86E00'};
+  const inits = {'maths-dept':'MD','jss-teachers':'JT','all-staff':'AS'};
+  document.getElementById('staff-chat-av').textContent = inits[key]||'GR';
+  document.getElementById('staff-chat-av').style.background = bgs[key]||'#888';
+  document.getElementById('staff-chat-name').textContent = names[key]||'Group';
+  document.getElementById('staff-chat-sub').textContent = 'Group · All members';
+}
+function staffChatTab(tab, id){
+  document.querySelectorAll('.cl-tab').forEach(t=>t.classList.remove('on'));
+  tab.classList.add('on');
+  document.getElementById('staff-direct-list').style.display = id==='direct'?'block':'none';
+  document.getElementById('staff-groups-list').style.display = id==='groups'?'block':'none';
+  if(id==='direct') loadStaffChat(Object.keys(currentTeacher.staffChats)[0]);
+  else loadGroupChat('maths-dept');
+}
+function sendStaffChat(){
+  const inp=document.getElementById('staff-chat-input');
+  const txt=inp.value.trim(); if(!txt) return;
+  const msgs=document.getElementById('staff-chat-msgs');
+  const now=new Date(), t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const b=document.createElement('div'); b.className='bubble sent';
+  b.innerHTML=`<div class="btext">${txt}</div><div class="bmeta">${t} · Sent</div>`;
+  msgs.appendChild(b); msgs.scrollTop=msgs.scrollHeight; inp.value='';
+  // Save to local if it's a staff chat (simplified)
+  if(currentStaffChat && currentTeacher && currentTeacher.staffChats[currentStaffChat]){
+    currentTeacher.staffChats[currentStaffChat].messages.push({sent:true, text:txt, time:t});
+  }
+  // Simulate reply
+  setTimeout(()=>simulateStaffReply(msgs), 3000+Math.random()*3000);
+}
+function simulateStaffReply(msgs){
+  const replies = [
+    'Understood, thanks for the update!',
+    'Thanks. I\'ll follow up and let you know.',
+    'Okay, noted. Let\'s discuss at the meeting Thursday.',
+    'Perfect. See you then.',
+    'Good idea. I\'ll loop in the HOD as well.',
+  ];
+  const txt = replies[Math.floor(Math.random()*replies.length)];
+  const now=new Date(), t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+  const b=document.createElement('div'); b.className='bubble recv';
+  b.innerHTML=`<div class="btext">${txt}</div><div class="bmeta">${t}</div>`;
+  msgs.appendChild(b); msgs.scrollTop=msgs.scrollHeight;
+  // Notification
+  const who = currentStaffChat && currentTeacher ? (currentTeacher.staffChats[currentStaffChat]||{}).name : 'Colleague';
+  pushNotification('💬 Staff Message', `${who}: ${txt.substring(0,50)}...`);
+}
+function simulateIncomingStaffMsg(){
+  // Simulate HOD sending a message while teacher is on any screen
+  pushNotification('💬 HOD Maths', 'Chukwu, don\'t forget — submit the exam marking scheme by EOD tomorrow.');
+  const badge = document.getElementById('staff-chat-badge');
+  const cur = parseInt(badge.textContent)||0;
+  badge.textContent = cur+1;
+}
+
+// PARENT MESSAGE CARDS
+function populateParentCards(){
+  const t = currentTeacher;
+  const container = document.getElementById('staff-parent-cards');
+  container.innerHTML = '';
+  t.parents.forEach(p=>{
+    const msgs = getChat(t.id, p.id);
+    const lastMsg = msgs[msgs.length-1];
+    const unread = msgs.filter(m=>!m.sent).length > 1 ? Math.floor(Math.random()*2)+1 : 0;
+    const card = document.createElement('div');
+    card.style.cssText = 'background:var(--bg);border:1px solid var(--br);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow)';
+    card.innerHTML=`
+      <div style="padding:.85rem 1rem;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:50%;background:${p.bg};color:${p.color};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${p.initials}</div>
+        <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--tx)">${p.name}</div><div style="font-size:10px;color:var(--txm)">Parent of ${p.child} · ${p.class}</div></div>
+        ${unread?`<div style="background:var(--redl);color:var(--red);font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px">${unread} unread</div>`:
+        `<div style="background:var(--gl);color:var(--g);font-size:9px;font-weight:600;padding:2px 8px;border-radius:8px">Replied</div>`}
+      </div>
+      <div style="height:200px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px" id="pc-${p.id}"></div>
+      <div style="padding:8px 10px;border-top:1px solid var(--br);display:flex;gap:6px">
+        <input style="flex:1;padding:7px 10px;border:1px solid var(--br);border-radius:14px;font-family:var(--f);font-size:11px;background:var(--bg);color:var(--tx);outline:none" id="pci-${p.id}" placeholder="Reply to ${p.name}..." onkeypress="if(event.key==='Enter')staffReplyParent('${t.id}','${p.id}')">
+        <button style="padding:7px 12px;background:var(--g);color:#fff;border:none;border-radius:14px;font-family:var(--f);font-size:11px;font-weight:600;cursor:pointer" onclick="staffReplyParent('${t.id}','${p.id}')">Send</button>
+      </div>`;
+    container.appendChild(card);
+    renderParentMsgs(t.id, p.id);
+  });
+}
+function renderParentMsgs(teacherId, parentId){
+  const msgs = getChat(teacherId, parentId);
+  const container = document.getElementById(`pc-${parentId}`);
+  if(!container) return;
+  container.innerHTML='';
+  msgs.forEach(m=>{
+    const b = document.createElement('div');
+    b.style.cssText=`max-width:85%;align-self:${m.sent?'flex-end':'flex-start'}`;
+    if(m.sent){
+      b.innerHTML=`<div style="background:var(--g);color:#fff;padding:7px 11px;border-radius:12px;border-bottom-right-radius:3px;font-size:12px;line-height:1.5">${m.text}</div><div style="font-size:10px;color:var(--txm);text-align:right;margin-top:2px">${m.time} · Seen</div>`;
+    } else {
+      b.innerHTML=`<div style="background:var(--bg2);border:1px solid var(--br);color:var(--tx);padding:7px 11px;border-radius:12px;border-bottom-left-radius:3px;font-size:12px;line-height:1.5">${m.text}</div><div style="font-size:10px;color:var(--txm);margin-top:2px">${m.time}</div>`;
+    }
+    container.appendChild(b);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+function staffReplyParent(teacherId, parentId){
+  const inp = document.getElementById(`pci-${parentId}`);
+  const txt = inp.value.trim(); if(!txt) return;
+  addMessage(teacherId, parentId, txt, true);
+  renderParentMsgs(teacherId, parentId);
+  inp.value='';
+  // If parent is currently viewing this chat, simulate it appearing for them
+  if(currentParent && currentParent.teacherId===teacherId && currentParent.parentId===parentId){
+    renderParentTeacherMsgs();
+    pushNotification('💬 New Message', `Your child's teacher replied to your message.`);
+  }
+  // Badge decrement
+  const badge = document.getElementById('staff-parent-badge');
+  const cur = parseInt(badge.textContent)||0;
+  if(cur>0) badge.textContent = cur-1;
+}
+
+function postAnnouncement(){
+  const subj = document.getElementById('ann-subj').value.trim();
+  if(subj){
+    document.getElementById('ann-prev-subj').textContent = subj;
+    document.getElementById('ann-subj').value='';
+  }
+  showToast('Announcement sent to parents & staff!');
+}
+
+// ============================================================
+// PARENT LOGIN
+// ============================================================
+function doParentLogin(){
+  const child = document.getElementById('parent-child-select').value;
+  const p = PARENT_MAP[child]; if(!p) return;
+  currentParent = p;
+  const t = TEACHERS[p.teacherId];
+  document.getElementById('parent-av').textContent = p.initials;
+  document.getElementById('parent-name').textContent = p.parentName;
+  document.getElementById('parent-child-label').textContent = `Parent of ${p.childName} · ${p.class}`;
+  document.getElementById('parent-child-stat').textContent = p.childName;
+  document.getElementById('parent-class-stat').textContent = `${p.class} · 3rd Term`;
+  document.getElementById('parent-fee-stat').textContent = p.feeAmt;
+  document.getElementById('parent-newmsg-stat').textContent = getChat(p.teacherId, p.parentId).filter(m=>m.sent).length;
+  // Personalise with teacher info
+  document.getElementById('parent-teacher-conv-name').textContent = t.name.split(' ').slice(-1)[0]+' ('+t.name.split(' ').slice(0,2).join(' ')+')';
+  document.getElementById('parent-teacher-conv-preview').textContent = `${t.subject} · ${t.classLabel}`;
+  document.getElementById('parent-teacher-av').style.background = t.bg;
+  document.getElementById('parent-teacher-av').style.color = t.color;
+  document.getElementById('parent-teacher-av').textContent = t.initials;
+  document.getElementById('parent-chat-teacher-av').style.background = t.bg;
+  document.getElementById('parent-chat-teacher-av').style.color = t.color;
+  document.getElementById('parent-chat-teacher-av').textContent = t.initials;
+  document.getElementById('parent-chat-teacher-name').textContent = t.name;
+  document.getElementById('parent-chat-teacher-sub').textContent = `${t.subject} · ${t.classLabel} · Class Teacher`;
+  document.getElementById('parent-teacher-notice').textContent = t.name.split(' ').slice(-1)[0]+' ('+t.subject+')';
+  document.getElementById('parent-notice-from').textContent = `${t.name} (${t.subject})`;
+  document.getElementById('parent-notice-av').textContent = t.initials;
+  document.getElementById('parent-fee-child').textContent = p.childName;
+  document.getElementById('parent-fee-amt').textContent = p.feeAmt;
+  // Parent conv badge
+  const unread = getChat(p.teacherId, p.parentId).filter(m=>m.sent).length;
+  const badge = document.getElementById('parent-conv-badge');
+  if(unread>0){ badge.textContent=unread; badge.style.display='flex'; }
+  else badge.style.display='none';
+  document.getElementById('parent-msg-badge').textContent = unread||'';
+  renderParentTeacherMsgs();
+  showScreen('screen-parent');
+  // Animate fee bar
+  const feePerc = p.feeAmt==='₦ 0' ? 100 : (p.feeAmt==='₦ 15,000' ? 82 : 76);
+  setTimeout(()=>{ document.getElementById('parent-fee-fill').style.width=feePerc+'%'; },400);
+  // Simulate teacher replying after 12s
+  setTimeout(()=>simulateTeacherReply(), 12000);
+}
+function parentNav(el, panelId){
+  el.closest('.sidebar').querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('screen-parent').querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  const titles={'parent-home':'Parent Home','parent-teacher':'Message Teacher','parent-notices':'School Notices','parent-fees':'Fees & Payments'};
+  document.getElementById('parent-page-title').textContent = titles[panelId]||panelId;
+  if(panelId==='parent-teacher'){
+    document.getElementById('parent-conv-badge').style.display='none';
+    document.getElementById('parent-msg-badge').textContent='';
+  }
+}
+function renderParentTeacherMsgs(){
+  if(!currentParent) return;
+  const msgs = getChat(currentParent.teacherId, currentParent.parentId);
+  const container = document.getElementById('parent-teacher-msgs');
+  container.innerHTML='<div class="day-sep"><span>Today</span></div>';
+  msgs.forEach(m=>{
+    const b = document.createElement('div');
+    b.className = `bubble ${m.sent?'recv':'sent'} blue-bubble`;
+    b.innerHTML=`<div class="btext">${m.text}</div><div class="bmeta">${m.time}${!m.sent?' · Seen':''}</div>`;
+    container.appendChild(b);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+function sendParentMessage(){
+  if(!currentParent) return;
+  const inp = document.getElementById('parent-chat-input');
+  const txt = inp.value.trim(); if(!txt) return;
+  addMessage(currentParent.teacherId, currentParent.parentId, txt, false);
+  renderParentTeacherMsgs();
+  inp.value='';
+  // Notify staff dashboard if open
+  const staffUnread = document.getElementById('staff-parent-badge');
+  if(staffUnread) staffUnread.textContent = (parseInt(staffUnread.textContent)||0)+1;
+  pushNotification('👨‍👩‍👧 Parent Message', `${currentParent.parentName}: ${txt.substring(0,50)}`);
+}
+function simulateTeacherReply(){
+  if(!currentParent) return;
+  const t = TEACHERS[currentParent.teacherId];
+  const replies = [
+    `Good day ${currentParent.parentName}. Thank you for reaching out. Your child is doing well in class.`,
+    `Thank you for your message. I will attend to this immediately and get back to you.`,
+    `Noted. I appreciate your concern. Let's schedule a brief parent-teacher meeting if needed.`,
+  ];
+  const txt = replies[Math.floor(Math.random()*replies.length)];
+  addMessage(currentParent.teacherId, currentParent.parentId, txt, true);
+  renderParentTeacherMsgs();
+  pushNotification(`💬 ${t.name}`, txt.substring(0,60)+'...');
+}
+
+// ============================================================
+// LIVE FEE COUNTER
+// ============================================================
+const feeNames = ['Emeka N.','Adaeze O.','Tolu A.','Joy E.','Samuel K.','Grace I.','Peter A.','Ngozi B.'];
+const feeMethods = ['Bank Transfer','POS','Paystack','Flutterwave'];
+const feeAmts = [75000,65000,45000,30000,25000,20000,125000,85000];
+let liveTotal = 0;
+let liveCount = 0;
+function startLiveFeeCounter(){
+  addLiveFee();
+  setInterval(addLiveFee, 5000);
+}
+function addLiveFee(){
+  const amt = feeAmts[liveCount % feeAmts.length];
+  const name = feeNames[liveCount % feeNames.length];
+  const method = feeMethods[Math.floor(Math.random()*feeMethods.length)];
+  liveTotal += amt;
+  liveCount++;
+  const el = document.getElementById('live-fee-today');
+  if(el) el.textContent = `₦ ${liveTotal.toLocaleString()}`;
+  const list = document.getElementById('live-fee-list');
+  if(list){
+    const item = document.createElement('div');
+    item.className='fee-hist-item';
+    const now=new Date();
+    const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');
+    item.innerHTML=`<div class="fhi-dot" style="background:var(--g)"></div><div class="fhi-desc">${name} — School Fees</div><div class="fhi-date">${t} today</div><div class="fhi-amt">₦ ${amt.toLocaleString()}</div><div class="fhi-method">${method}</div>`;
+    item.style.animation='slideIn .3s ease';
+    list.prepend(item);
+    if(list.children.length>8) list.removeChild(list.lastChild);
+  }
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+function pushNotification(title, body){
+  const overlay = document.getElementById('notif-overlay');
+  const popup = document.createElement('div');
+  popup.className='notif-popup';
+  popup.innerHTML=`<div class="notif-icon">🔔</div><div><div class="notif-title">${title}</div><div class="notif-body">${body}</div></div><div class="notif-dismiss" onclick="this.parentElement.remove()">×</div>`;
+  overlay.appendChild(popup);
+  setTimeout(()=>{
+    popup.classList.add('fade-out');
+    setTimeout(()=>popup.remove(), 400);
+  }, 5000);
+}
+
+// ============================================================
+// SHARED UTILS
+// ============================================================
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function showToast(msg){
+  const t = document.createElement('div');
+  t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 20px;border-radius:20px;font-size:12px;font-weight:500;z-index:9998;animation:slideIn .3s ease;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+  t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400)},3000);
+}
+function filt(btn){
+  btn.closest('.filter-bar').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>

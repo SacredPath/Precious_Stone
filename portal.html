@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schoolkit — Student & Parent Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#0d0f14; --ink2:#3b3f4e; --ink3:#6c7185; --ink4:#a8adbf;
+  --paper:#f6f5f1; --paper2:#eeecea; --paper3:#e3e1d8;
+  --white:#ffffff;
+  --blue:#1a4fff; --blue-l:#e8eeff; --blue-m:#3d63ff;
+  --green:#0c6e4e; --green-l:#e0f4ec;
+  --amber:#9a4a00; --amber-l:#fef0d8;
+  --red:#b92b27; --red-l:#fdecea;
+  --gold:#c49a2a; --gold-l:#fdf5e0;
+  --border:#dddbd3; --border2:#ccc9bf;
+  --sh-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh:0 4px 20px rgba(0,0,0,.09),0 1px 4px rgba(0,0,0,.05);
+  --sh-lg:0 16px 48px rgba(0,0,0,.13),0 4px 16px rgba(0,0,0,.07);
+  --r:10px; --r-lg:18px; --r-xl:26px;
+  --serif:'Instrument Serif',serif;
+  --sans:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+  --sw:252px; --th:62px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.6}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ═══════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════ */
+#authScreen {
+  min-height:100vh; display:flex; align-items:stretch;
+  background:var(--ink);
+}
+.auth-left {
+  width:420px; flex-shrink:0;
+  background:var(--white); display:flex; flex-direction:column;
+  padding:0; position:relative; overflow:hidden;
+}
+.auth-left-inner { padding:48px 44px; flex:1; display:flex; flex-direction:column; }
+.auth-brand { margin-bottom:48px; }
+.auth-wordmark { font-family:var(--serif); font-size:26px; color:var(--ink); letter-spacing:-.3px; }
+.auth-wordmark span { color:var(--blue); }
+.auth-tagline { font-size:12px; color:var(--ink3); margin-top:3px; font-family:var(--mono); letter-spacing:.06em; }
+
+.auth-headline { font-family:var(--serif); font-size:32px; line-height:1.2; color:var(--ink); margin-bottom:8px; }
+.auth-sub { font-size:13px; color:var(--ink3); margin-bottom:32px; }
+
+/* Role selector */
+.role-cards { display:flex; flex-direction:column; gap:10px; margin-bottom:28px; }
+.role-card {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 16px; border-radius:var(--r);
+  border:1.5px solid var(--border); background:var(--paper);
+  cursor:pointer; transition:all .18s; position:relative;
+}
+.role-card:hover { border-color:var(--blue); background:var(--blue-l); }
+.role-card.selected { border-color:var(--blue); background:var(--blue-l); }
+.role-card.selected .role-check { opacity:1; transform:scale(1); }
+.role-icon {
+  width:38px; height:38px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; flex-shrink:0;
+}
+.role-icon.admin { background:linear-gradient(135deg,#1a4fff22,#1a4fff44); }
+.role-icon.teacher { background:linear-gradient(135deg,#0c6e4e22,#0c6e4e44); }
+.role-icon.parent { background:linear-gradient(135deg,#c49a2a22,#c49a2a44); }
+.role-info { flex:1; }
+.role-name { font-size:14px; font-weight:500; color:var(--ink); }
+.role-desc { font-size:11.5px; color:var(--ink3); }
+.role-check {
+  width:18px; height:18px; border-radius:50%; background:var(--blue);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:scale(.5); transition:all .18s;
+  font-size:10px; color:#fff; flex-shrink:0;
+}
+
+.auth-form { display:flex; flex-direction:column; gap:14px; }
+.auth-field { display:flex; flex-direction:column; gap:5px; }
+.auth-label { font-size:12px; font-weight:500; color:var(--ink2); }
+.auth-input {
+  padding:10px 13px; border:1.5px solid var(--border2);
+  border-radius:var(--r); font-family:var(--sans); font-size:13px;
+  color:var(--ink); background:var(--white); outline:none; transition:border .15s;
+}
+.auth-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,79,255,.1); }
+.auth-btn {
+  margin-top:4px; padding:12px; border:none; border-radius:var(--r);
+  background:var(--ink); color:#fff; font-family:var(--sans);
+  font-size:14px; font-weight:500; cursor:pointer; transition:all .15s;
+  letter-spacing:.01em;
+}
+.auth-btn:hover { background:var(--blue); }
+.auth-forgot { text-align:center; font-size:12px; color:var(--ink4); margin-top:6px; cursor:pointer; }
+.auth-forgot:hover { color:var(--blue); }
+
+.auth-demo-strip {
+  padding:16px 44px; background:var(--paper2);
+  border-top:1px solid var(--border);
+  font-size:11px; color:var(--ink3); line-height:1.8;
+}
+.auth-demo-strip strong { color:var(--ink2); font-family:var(--mono); font-size:10.5px; }
+
+/* Right panel */
+.auth-right {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:48px; position:relative; overflow:hidden;
+}
+.auth-bg-pattern {
+  position:absolute; inset:0; opacity:.06;
+  background-image:
+    radial-gradient(circle at 20% 20%, #ffffff 1px, transparent 1px),
+    radial-gradient(circle at 60% 60%, #ffffff 1px, transparent 1px),
+    radial-gradient(circle at 80% 30%, #ffffff 1px, transparent 1px);
+  background-size:40px 40px, 60px 60px, 30px 30px;
+}
+.auth-visual {
+  position:relative; z-index:1; text-align:center; max-width:440px;
+}
+.auth-visual-card {
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+  border-radius:var(--r-lg); padding:28px; margin-bottom:16px;
+  backdrop-filter:blur(10px);
+}
+.avc-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+.avc-row:last-child { border-bottom:none; }
+.avc-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.avc-label { font-size:12px; color:rgba(255,255,255,.6); flex:1; }
+.avc-val { font-family:var(--mono); font-size:12px; color:rgba(255,255,255,.9); }
+.auth-visual-title { font-family:var(--serif); font-size:28px; color:#fff; margin-bottom:8px; }
+.auth-visual-sub { font-size:13px; color:rgba(255,255,255,.45); line-height:1.7; }
+.auth-suite-chips { display:flex; gap:8px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+.suite-chip {
+  padding:5px 14px; border-radius:20px; font-size:11.5px; font-family:var(--mono);
+  border:1px solid rgba(255,255,255,.15); color:rgba(255,255,255,.5);
+}
+.suite-chip.active { border-color:rgba(26,79,255,.6); color:rgba(100,140,255,.9); background:rgba(26,79,255,.12); }
+
+/* ═══════════════════════════════════════
+   APP SHELL (post-auth)
+═══════════════════════════════════════ */
+#appShell { display:none; height:100vh; flex-direction:column; }
+#appShell.visible { display:flex; }
+
+.app { display:flex; flex:1; overflow:hidden; }
+
+/* ─ SIDEBAR ─ */
+.sidebar {
+  width:var(--sw); flex-shrink:0;
+  display:flex; flex-direction:column; overflow-y:auto;
+}
+.sidebar.admin-sidebar { background:#0d0f14; }
+.sidebar.teacher-sidebar { background:#081c14; }
+.sidebar.parent-sidebar { background:#0f0c04; }
+
+.sb-logo { padding:22px 20px 18px; border-bottom:1px solid rgba(255,255,255,.07); }
+.sb-kit { font-family:var(--serif); font-size:19px; color:#fff; letter-spacing:-.2px; }
+.sb-module { font-size:9.5px; font-family:var(--mono); color:rgba(255,255,255,.35); letter-spacing:.12em; text-transform:uppercase; margin-top:2px; }
+
+.sb-user {
+  margin:14px 12px; padding:10px 12px; border-radius:10px;
+  background:rgba(255,255,255,.06); display:flex; align-items:center; gap:10px;
+}
+.sb-avatar {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:600; flex-shrink:0;
+}
+.sb-avatar.admin { background:var(--blue); color:#fff; }
+.sb-avatar.teacher { background:var(--green); color:#fff; }
+.sb-avatar.parent { background:var(--gold); color:#fff; }
+.sb-uname { font-size:12.5px; font-weight:500; color:rgba(255,255,255,.9); }
+.sb-urole { font-size:10px; color:rgba(255,255,255,.35); font-family:var(--mono); }
+
+.sb-section { padding:8px 14px 4px; font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:rgba(255,255,255,.25); font-family:var(--mono); margin-top:6px; }
+
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 14px; margin:1px 8px; border-radius:8px;
+  cursor:pointer; color:rgba(255,255,255,.5); font-size:13px;
+  transition:all .15s; position:relative;
+}
+.nav-item:hover { background:rgba(255,255,255,.07); color:rgba(255,255,255,.85); }
+.nav-item.active { color:#fff; font-weight:500; }
+.nav-item.active.admin-nav { background:rgba(26,79,255,.25); }
+.nav-item.active.admin-nav::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:18px; background:var(--blue); border-radius:0 2px 2px 0; }
+.nav-item.active.teacher-nav { background:rgba(12,110,78,.3); }
+.nav-item.active.teacher-nav::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:18px; background:var(--green); border-radius:0 2px 2px 0; }
+.nav-item.active.parent-nav { background:rgba(196,154,42,.2); }
+.nav-item.active.parent-nav::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:18px; background:var(--gold); border-radius:0 2px 2px 0; }
+.nav-icon { width:15px; height:15px; flex-shrink:0; opacity:.7; }
+.nav-item.active .nav-icon { opacity:1; }
+.nav-badge {
+  margin-left:auto; font-size:10px; font-weight:600; padding:1px 7px;
+  border-radius:10px; font-family:var(--mono);
+}
+.nav-badge.blue { background:var(--blue); color:#fff; }
+.nav-badge.amber { background:var(--amber); color:#fff; }
+.nav-badge.red { background:var(--red); color:#fff; }
+
+.sb-footer {
+  margin-top:auto; padding:14px 12px;
+  border-top:1px solid rgba(255,255,255,.07);
+}
+.sb-logout {
+  display:flex; align-items:center; gap:8px; padding:8px 10px;
+  border-radius:8px; color:rgba(255,255,255,.3); font-size:12px;
+  cursor:pointer; transition:all .15s;
+}
+.sb-logout:hover { color:var(--red-l); background:rgba(185,43,39,.1); }
+.sb-suite { display:flex; gap:0; margin-top:8px; }
+.sb-suite-lnk {
+  flex:1; text-align:center; font-size:10px; font-family:var(--mono);
+  color:rgba(255,255,255,.2); cursor:pointer; padding:4px;
+  border-radius:6px; transition:all .15s;
+}
+.sb-suite-lnk:hover { color:rgba(255,255,255,.5); background:rgba(255,255,255,.05); }
+
+/* ─ MAIN ─ */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+.topbar {
+  height:var(--th); background:var(--white);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 28px; gap:12px; flex-shrink:0;
+}
+.tb-title { font-family:var(--serif); font-size:17px; color:var(--ink); }
+.tb-crumb { font-size:12.5px; color:var(--ink3); }
+.tb-sep { color:var(--border2); }
+.tb-actions { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.tb-role-pill {
+  padding:4px 12px; border-radius:20px; font-size:11px;
+  font-family:var(--mono); font-weight:500; letter-spacing:.04em;
+}
+.tb-role-pill.admin { background:var(--blue-l); color:var(--blue); }
+.tb-role-pill.teacher { background:var(--green-l); color:var(--green); }
+.tb-role-pill.parent { background:var(--gold-l); color:var(--gold); }
+
+.content { flex:1; overflow-y:auto; padding:28px; }
+
+/* ─ SHARED COMPONENTS ─ */
+.page { display:none; }
+.page.active { display:block; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 16px; border-radius:var(--r); font-family:var(--sans);
+  font-size:13px; font-weight:500; cursor:pointer; border:none;
+  transition:all .15s; white-space:nowrap;
+}
+.btn-primary { background:var(--blue); color:#fff; }
+.btn-primary:hover { background:var(--blue-m); }
+.btn-primary.green { background:var(--green); }
+.btn-primary.green:hover { background:#0a5a3e; }
+.btn-primary.gold { background:var(--gold); color:#fff; }
+.btn-primary.gold:hover { background:#b08920; }
+.btn-secondary { background:var(--white); color:var(--ink2); border:1px solid var(--border2); }
+.btn-secondary:hover { background:var(--paper2); }
+.btn-ghost { background:transparent; color:var(--ink3); border:1px solid transparent; }
+.btn-ghost:hover { background:var(--paper2); color:var(--ink); }
+.btn-danger { background:var(--red-l); color:var(--red); border:1px solid #f0c0be; }
+.btn-danger:hover { background:#fad4d0; }
+.btn-success { background:var(--green-l); color:var(--green); border:1px solid #b0dece; }
+.btn-success:hover { background:#c8eede; }
+.btn-sm { padding:5px 12px; font-size:12px; }
+.btn-xs { padding:3px 9px; font-size:11px; border-radius:7px; }
+
+.card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:22px 24px; box-shadow:var(--sh-sm); }
+.card-title { font-size:14px; font-weight:600; color:var(--ink); }
+.card-sub { font-size:12px; color:var(--ink3); margin-top:2px; }
+
+.stats-grid { display:grid; gap:14px; margin-bottom:22px; }
+.stats-grid.cols-4 { grid-template-columns:repeat(4,1fr); }
+.stats-grid.cols-3 { grid-template-columns:repeat(3,1fr); }
+.stats-grid.cols-2 { grid-template-columns:repeat(2,1fr); }
+.stat-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:18px 20px; }
+.stat-label { font-size:11px; color:var(--ink3); text-transform:uppercase; letter-spacing:.08em; font-family:var(--mono); }
+.stat-val { font-family:var(--serif); font-size:30px; font-weight:400; color:var(--ink); margin:6px 0 2px; letter-spacing:-1px; }
+.stat-delta { font-size:11px; color:var(--ink3); }
+.stat-delta.up { color:var(--green); }
+.stat-delta.down { color:var(--red); }
+.stat-delta.warn { color:var(--amber); }
+
+.section-hd { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+.section-title { font-family:var(--serif); font-size:22px; color:var(--ink); }
+.section-sub { font-size:13px; color:var(--ink3); margin-top:2px; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:10.5px; font-weight:500; color:var(--ink3); text-transform:uppercase; letter-spacing:.08em; padding:10px 14px; border-bottom:1px solid var(--border); font-family:var(--mono); white-space:nowrap; }
+td { padding:12px 14px; border-bottom:1px solid var(--paper2); font-size:13px; color:var(--ink2); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--paper); }
+
+.badge { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:500; font-family:var(--mono); }
+.badge-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.badge-pending { background:var(--amber-l); color:var(--amber); }
+.badge-approved,.badge-active,.badge-present { background:var(--green-l); color:var(--green); }
+.badge-rejected,.badge-absent { background:var(--red-l); color:var(--red); }
+.badge-new,.badge-info { background:var(--blue-l); color:var(--blue); }
+.badge-late { background:var(--gold-l); color:var(--gold); }
+
+.form-grid { display:grid; gap:16px; }
+.form-grid.c2 { grid-template-columns:1fr 1fr; }
+.form-grid.c3 { grid-template-columns:1fr 1fr 1fr; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group.s2 { grid-column:span 2; }
+.form-group.s3 { grid-column:span 3; }
+label { font-size:12px; font-weight:500; color:var(--ink2); }
+label .req { color:var(--red); margin-left:2px; }
+input[type=text],input[type=email],input[type=date],input[type=tel],input[type=number],select,textarea {
+  width:100%; padding:9px 12px; border:1.5px solid var(--border2);
+  border-radius:var(--r); font-family:var(--sans); font-size:13px;
+  color:var(--ink); background:var(--white); outline:none; transition:border .15s;
+  -webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,79,255,.09); }
+textarea { resize:vertical; min-height:76px; }
+.form-hint { font-size:11px; color:var(--ink4); }
+
+.filters { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.filter-btn { padding:5px 14px; border-radius:20px; font-size:12px; font-weight:500; border:1px solid var(--border2); background:var(--white); color:var(--ink3); cursor:pointer; transition:all .15s; font-family:var(--sans); }
+.filter-btn:hover { border-color:var(--blue); color:var(--blue); }
+.filter-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.filter-btn.active.green { background:var(--green); border-color:var(--green); }
+.filter-btn.active.gold { background:var(--gold); border-color:var(--gold); }
+.search-box { display:flex; align-items:center; gap:8px; padding:6px 12px; border:1.5px solid var(--border2); border-radius:var(--r); background:var(--white); margin-left:auto; }
+.search-box input { border:none; outline:none; font-size:13px; font-family:var(--sans); color:var(--ink); background:transparent; width:170px; }
+
+.modal-backdrop { position:fixed; inset:0; background:rgba(13,15,20,.6); display:none; align-items:center; justify-content:center; z-index:100; backdrop-filter:blur(4px); }
+.modal-backdrop.open { display:flex; }
+.modal { background:var(--white); border-radius:var(--r-xl); box-shadow:var(--sh-lg); width:600px; max-width:95vw; max-height:88vh; overflow-y:auto; position:relative; }
+.modal-hd { padding:24px 28px 18px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--white); z-index:1; border-radius:var(--r-xl) var(--r-xl) 0 0; }
+.modal-title { font-family:var(--serif); font-size:20px; color:var(--ink); }
+.modal-sub { font-size:12.5px; color:var(--ink3); margin-top:2px; }
+.modal-x { position:absolute; right:20px; top:20px; width:30px; height:30px; border-radius:50%; background:var(--paper2); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink3); transition:all .15s; }
+.modal-x:hover { background:var(--paper3); color:var(--ink); }
+.modal-body { padding:24px 28px; }
+.modal-ft { padding:16px 28px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:flex-end; gap:10px; background:var(--white); border-radius:0 0 var(--r-xl) var(--r-xl); }
+
+.divider { height:1px; background:var(--border); margin:18px 0; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.dl { }
+.dl-label { font-size:10.5px; color:var(--ink3); text-transform:uppercase; letter-spacing:.07em; font-family:var(--mono); margin-bottom:3px; }
+.dl-val { font-size:13px; color:var(--ink); }
+
+.upload-zone { border:1.5px dashed var(--border2); border-radius:var(--r); padding:18px; text-align:center; cursor:pointer; transition:all .15s; background:var(--paper); }
+.upload-zone:hover { border-color:var(--blue); background:var(--blue-l); }
+.upload-zone.done { border-color:var(--green); background:var(--green-l); border-style:solid; }
+
+.steps { display:flex; align-items:center; margin-bottom:26px; }
+.step { display:flex; align-items:center; gap:8px; }
+.step-n { width:26px; height:26px; border-radius:50%; border:2px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--ink4); flex-shrink:0; transition:all .2s; font-family:var(--mono); }
+.step-n.act { border-color:var(--blue); color:var(--blue); background:var(--blue-l); }
+.step-n.done { border-color:var(--green); background:var(--green); color:#fff; }
+.step-lbl { font-size:12px; color:var(--ink3); }
+.step-lbl.act { color:var(--blue); font-weight:500; }
+.step-lbl.done { color:var(--green); }
+.step-line { flex:1; height:1px; background:var(--border); margin:0 10px; }
+.step-line.done { background:var(--green); }
+
+.toast { position:fixed; bottom:22px; right:22px; background:var(--ink); color:#fff; padding:11px 17px; border-radius:var(--r); font-size:13px; box-shadow:var(--sh-lg); z-index:200; transform:translateY(70px); opacity:0; transition:all .22s; pointer-events:none; }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.ok { background:var(--green); }
+.toast.err { background:var(--red); }
+
+/* score bar */
+.score-bar-wrap { display:flex; align-items:center; gap:8px; }
+.score-bar { height:4px; border-radius:3px; background:var(--paper3); flex:1; overflow:hidden; }
+.score-fill { height:100%; border-radius:3px; }
+.fill-high { background:var(--green); }
+.fill-mid { background:var(--amber); }
+.fill-low { background:var(--red); }
+.score-n { font-family:var(--mono); font-size:12.5px; color:var(--ink); min-width:28px; text-align:right; }
+
+/* fee */
+.fee-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--paper2); }
+.fee-row:last-child { border-bottom:none; }
+.fee-amt { font-family:var(--mono); font-size:13px; font-weight:500; }
+.fee-amt.paid { color:var(--green); }
+.fee-amt.owed { color:var(--red); }
+.fee-amt.neut { color:var(--ink2); }
+
+/* progress ring */
+.ring-wrap { position:relative; display:inline-block; }
+.ring-wrap svg { transform:rotate(-90deg); }
+.ring-inner { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+/* grid utils */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+.gap-sm { gap:12px; }
+
+/* config */
+.adm-preview { font-family:var(--mono); font-size:22px; font-weight:500; color:var(--blue); letter-spacing:.05em; }
+.token-chip { display:inline-flex; align-items:center; padding:3px 10px; border-radius:6px; font-size:11px; font-family:var(--mono); border:1px solid var(--border2); background:var(--white); color:var(--ink2); cursor:pointer; transition:all .15s; margin:3px; }
+.token-chip:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-l); }
+.locked-banner { display:flex; align-items:center; gap:10px; padding:11px 15px; background:var(--amber-l); border-radius:var(--r); border:1px solid #fcd34d; font-size:12.5px; color:var(--amber); margin-bottom:12px; }
+
+/* attendance day cells */
+.att-day { font-family:var(--mono); font-size:11.5px; font-weight:500; }
+.att-P { color:var(--green); }
+.att-A { color:var(--red); }
+.att-L { color:var(--amber); }
+.att-H { color:var(--ink4); }
+
+/* notice box */
+.notice { display:flex; align-items:flex-start; gap:10px; padding:13px 16px; border-radius:var(--r); font-size:13px; margin-bottom:14px; }
+.notice.info { background:var(--blue-l); color:var(--blue); border:1px solid #c0d0ff; }
+.notice.warn { background:var(--amber-l); color:var(--amber); border:1px solid #fcd34d; }
+.notice.ok { background:var(--green-l); color:var(--green); border:1px solid #b0dece; }
+.notice.danger { background:var(--red-l); color:var(--red); border:1px solid #f0c0be; }
+
+/* doc chip */
+.doc-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.doc-chip { display:flex; align-items:center; gap:6px; padding:5px 12px; border-radius:var(--r); background:var(--paper2); border:1px solid var(--border); font-size:12px; color:var(--ink2); cursor:pointer; transition:all .15s; }
+.doc-chip:hover { border-color:var(--blue); color:var(--blue); }
+
+/* report card item */
+.rc-item { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-radius:var(--r); background:var(--paper); border:1px solid var(--border); margin-bottom:8px; transition:all .15s; }
+.rc-item:hover { border-color:var(--gold); background:var(--gold-l); }
+
+/* teacher mark grid */
+.mark-cell { width:60px; }
+.mark-input { width:100%; padding:5px 8px; text-align:center; border:1px solid var(--border2); border-radius:6px; font-family:var(--mono); font-size:13px; }
+.mark-input:focus { border-color:var(--green); box-shadow:0 0 0 2px rgba(12,110,78,.1); }
+
+/* quick action card */
+.qa-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:18px; cursor:pointer; transition:all .18s; text-align:center; }
+.qa-card:hover { border-color:var(--blue); box-shadow:var(--sh); transform:translateY(-2px); }
+.qa-icon { font-size:26px; margin-bottom:8px; }
+.qa-label { font-size:13px; font-weight:500; color:var(--ink); }
+.qa-desc { font-size:11.5px; color:var(--ink3); margin-top:2px; }
+
+/* responsive */
+@media(max-width:960px){
+  .stats-grid.cols-4{grid-template-columns:repeat(2,1fr)}
+  .two-col,.three-col{grid-template-columns:1fr}
+  .form-grid.c2,.form-grid.c3{grid-template-columns:1fr}
+  .form-group.s2,.form-group.s3{grid-column:span 1}
+  .auth-right{display:none}
+  .auth-left{width:100%}
+}
+@media(max-width:600px){
+  .stats-grid.cols-3{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ward switcher */
+.ward-switcher { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.ward-btn {
+  display:flex; align-items:center; gap:8px; padding:8px 14px;
+  border-radius:10px; border:1.5px solid var(--border2);
+  background:var(--white); cursor:pointer; transition:all .18s;
+}
+.ward-btn:hover { border-color:var(--gold); background:var(--gold-l); }
+.ward-btn.active { border-color:var(--gold); background:var(--gold-l); }
+.ward-avatar { width:28px; height:28px; border-radius:50%; background:var(--gold); color:#fff; font-size:10px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ward-name { font-size:13px; font-weight:500; color:var(--ink); }
+.ward-class { font-size:11px; color:var(--ink3); font-family:var(--mono); }
+
+/* add-student row */
+.add-student-row td { background:var(--green-l); }
+.add-student-input { padding:5px 9px; border:1.5px solid var(--green); border-radius:6px; font-size:12px; font-family:var(--sans); width:100%; outline:none; background:var(--white); }
+.add-student-input:focus { box-shadow:0 0 0 2px rgba(12,110,78,.15); }
+
+/* class selector panel */
+.class-selector { display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); margin-bottom:16px; flex-wrap:wrap; }
+.class-selector select { padding:8px 12px; border:1.5px solid var(--border2); border-radius:var(--r); font-family:var(--sans); font-size:13px; outline:none; -webkit-appearance:none; }
+.class-selector select:focus { border-color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════ -->
+<div id="authScreen">
+  <div class="auth-left">
+    <div class="auth-left-inner">
+      <div class="auth-brand">
+        <div class="auth-wordmark">School<span>kit</span></div>
+        <div class="auth-tagline">Student &amp; Parent Portal</div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 1rem;">
+        <a href="index.html" style="color: var(--ink3); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 0.5rem; transition: color 0.2s;" onmouseover="this.style.color='var(--ink2)'" onmouseout="this.style.color='var(--ink3)'">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M8 12L4 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to Tools
+        </a>
+      </div>
+
+      <div class="auth-headline">Welcome back</div>
+      <div class="auth-sub">Select your role, then sign in to continue.</div>
+
+      <div class="role-cards">
+        <div class="role-card selected" id="rc-admin" data-role="admin">
+          <div class="role-icon admin">🛡</div>
+          <div class="role-info">
+            <div class="role-name">Administrator</div>
+            <div class="role-desc">Manage admissions, students &amp; system config</div>
+          </div>
+          <div class="role-check" id="chk-admin">✓</div>
+        </div>
+        <div class="role-card" id="rc-teacher" data-role="teacher">
+          <div class="role-icon teacher">📚</div>
+          <div class="role-info">
+            <div class="role-name">Teacher</div>
+            <div class="role-desc">Record attendance, enter scores &amp; remarks</div>
+          </div>
+          <div class="role-check" id="chk-teacher">✓</div>
+        </div>
+        <div class="role-card" id="rc-parent" data-role="parent">
+          <div class="role-icon parent">👨‍👩‍👧</div>
+          <div class="role-info">
+            <div class="role-name">Parent / Student</div>
+            <div class="role-desc">View results, fees, attendance &amp; apply for admission</div>
+          </div>
+          <div class="role-check" id="chk-parent">✓</div>
+        </div>
+      </div>
+
+      <div class="auth-form">
+        <div class="auth-field">
+          <div class="auth-label">Email address</div>
+          <input class="auth-input" type="email" id="authEmail" placeholder="you@school.edu.ng">
+        </div>
+        <div class="auth-field">
+          <div class="auth-label">Password</div>
+          <input class="auth-input" type="password" id="authPass" placeholder="••••••••">
+        </div>
+        <button class="auth-btn" onclick="doLogin()">Sign in →</button>
+        <div class="auth-forgot">Forgot password?</div>
+      </div>
+    </div>
+    <div class="auth-demo-strip">
+      <strong>DEMO LOGINS</strong><br>
+      admin@school.ng / admin123 &nbsp;·&nbsp;
+      teacher@school.ng / teacher123 &nbsp;·&nbsp;
+      parent@school.ng / parent123
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-bg-pattern"></div>
+    <div class="auth-visual">
+      <div class="auth-visual-card">
+        <div class="avc-row"><div class="avc-dot" style="background:#1a4fff"></div><div class="avc-label">Total Enrolled Students</div><div class="avc-val">284</div></div>
+        <div class="avc-row"><div class="avc-dot" style="background:#0c6e4e"></div><div class="avc-label">Pending Applications</div><div class="avc-val">3</div></div>
+        <div class="avc-row"><div class="avc-dot" style="background:#c49a2a"></div><div class="avc-label">Outstanding Fees (₦)</div><div class="avc-val">₦2.4M</div></div>
+        <div class="avc-row"><div class="avc-dot" style="background:#9da3b4"></div><div class="avc-label">Attendance Rate</div><div class="avc-val">88.4%</div></div>
+      </div>
+      <div class="auth-visual-title">One portal.<br>Three dashboards.</div>
+      <div class="auth-visual-sub">Admins approve enrolments. Teachers mark attendance and scores. Parents track their child's progress — all from a single Schoolkit URL.</div>
+      <div class="auth-suite-chips">
+        <div class="suite-chip active">Portal</div>
+        <div class="suite-chip">SRMS</div>
+        <div class="suite-chip">EduTrack</div>
+        <div class="suite-chip">Teacher Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════ -->
+<div id="appShell">
+<div class="app">
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-kit">Schoolkit</div>
+    <div class="sb-module" id="sbModule">Portal</div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sbAvatar">AD</div>
+    <div>
+      <div class="sb-uname" id="sbUname">Admin User</div>
+      <div class="sb-urole" id="sbUrole">administrator</div>
+    </div>
+  </div>
+  <div id="navLinks"></div>
+  <div class="sb-footer">
+    <div class="sb-logout" onclick="logout()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M10 8H3M6 5l-3 3 3 3M11 5h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Sign out
+    </div>
+    <div class="sb-suite">
+      <div class="sb-suite-lnk" onclick="toast('Redirecting to SRMS…')">SRMS</div>
+      <div class="sb-suite-lnk" onclick="toast('Redirecting to EduTrack…')">EduTrack</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+  <div class="topbar">
+    <span class="tb-crumb" id="tbCrumb">Overview</span>
+    <span class="tb-sep">›</span>
+    <span class="tb-title" id="tbTitle">Dashboard</span>
+    <div class="tb-actions">
+      <span class="tb-role-pill" id="tbRolePill">admin</span>
+    </div>
+  </div>
+  <div class="content" id="pageContent">
+    <!-- pages injected here -->
+  </div>
+</main>
+
+</div><!-- /app -->
+</div><!-- /appShell -->
+
+<!-- ════════════════════ MODALS ════════════════════ -->
+
+<!-- Application Review Modal -->
+<div class="modal-backdrop" id="appModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="amTitle">Application Review</div>
+      <div class="modal-sub" id="amSub">Pending · JSS 1</div>
+      <button class="modal-x" onclick="closeModal('appModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" style="margin-bottom:16px">
+        <div class="dl"><div class="dl-label">Class Applied</div><div class="dl-val" id="am-class">JSS 1</div></div>
+        <div class="dl"><div class="dl-label">Parent / Guardian</div><div class="dl-val" id="am-parent">—</div></div>
+        <div class="dl"><div class="dl-label">Date of Birth</div><div class="dl-val" id="am-dob">—</div></div>
+        <div class="dl"><div class="dl-label">Submitted</div><div class="dl-val" id="am-date">—</div></div>
+      </div>
+      <div class="divider"></div>
+      <div style="margin-bottom:14px">
+        <div class="dl-label" style="margin-bottom:8px">Uploaded Documents</div>
+        <div class="doc-chips">
+          <div class="doc-chip">📄 birth_cert.pdf</div>
+          <div class="doc-chip">🖼 passport_photo.jpg</div>
+          <div class="doc-chip">📋 report_card.pdf</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label>Admin note</label>
+        <textarea placeholder="Optional note for this decision…" style="min-height:64px"></textarea>
+      </div>
+      <div id="amAdmRow" style="margin-top:12px;background:var(--blue-l);border-radius:var(--r);padding:13px 16px">
+        <div class="dl-label">ADMISSION NUMBER WILL BE ISSUED</div>
+        <div class="adm-preview" style="font-size:17px;margin:4px 0">SKT/2026/004</div>
+        <div style="font-size:11px;color:var(--ink3)">Auto-generated · written to shared database</div>
+      </div>
+    </div>
+    <div class="modal-ft" id="amFt">
+      <button class="btn btn-danger" onclick="rejectApp()">Reject</button>
+      <button class="btn btn-success" onclick="approveApp()">Approve &amp; Issue Number</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mark Entry Modal -->
+<div class="modal-backdrop" id="markModal">
+  <div class="modal" style="width:680px">
+    <div class="modal-hd">
+      <div class="modal-title">Enter Scores — Mathematics</div>
+      <div class="modal-sub">SS 1A · 3rd Term 2025/2026</div>
+      <button class="modal-x" onclick="closeModal('markModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice info" style="font-size:12px">CA = 40 pts max · Exam = 60 pts max · Total = 100</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Student Name</th><th>CA (40)</th><th>Exam (60)</th><th>Total</th><th>Grade</th></tr></thead>
+          <tbody id="markBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal('markModal')">Cancel</button>
+      <button class="btn btn-primary green" onclick="saveMarks()">Save Scores</button>
+    </div>
+  </div>
+</div>
+
+<!-- Attendance Modal -->
+<div class="modal-backdrop" id="attModal">
+  <div class="modal" style="width:660px">
+    <div class="modal-hd">
+      <div class="modal-title">Mark Attendance</div>
+      <div class="modal-sub" id="attModalSub">SS 1A · Today, April 27 2026</div>
+      <button class="modal-x" onclick="closeModal('attModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Student Name</th><th>Status</th><th>Note</th></tr></thead>
+          <tbody id="attBody2"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal('attModal')">Cancel</button>
+      <button class="btn btn-primary green" onclick="saveAtt()">Save Attendance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal-backdrop" id="addStudentModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd">
+      <div class="modal-title">Add New Student</div>
+      <div class="modal-sub">Student will be enrolled and admission number auto-generated</div>
+      <button class="modal-x" onclick="closeModal('addStudentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid c2" style="gap:14px">
+        <div class="form-group s2"><label>Full name <span class="req">*</span></label><input type="text" id="ns-name" placeholder="e.g. Amara Okonkwo"></div>
+        <div class="form-group"><label>Class <span class="req">*</span></label>
+          <select id="ns-class"><option value="">Select…</option><option>JSS 1</option><option>JSS 2</option><option>JSS 3</option><option>SS 1</option><option>SS 2</option><option>SS 3</option></select>
+        </div>
+        <div class="form-group"><label>Gender <span class="req">*</span></label>
+          <select id="ns-gender"><option value="">Select…</option><option value="M">Male</option><option value="F">Female</option></select>
+        </div>
+        <div class="form-group"><label>Parent / Guardian</label><input type="text" id="ns-parent" placeholder="e.g. Mrs. Ada Nwosu"></div>
+        <div class="form-group"><label>Parent Phone</label><input type="tel" id="ns-phone" placeholder="+234 803 000 0000"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal('addStudentModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewStudent()">Add Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Teacher Modal -->
+<div class="modal-backdrop" id="addTeacherModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd">
+      <div class="modal-title">Add New Teacher</div>
+      <div class="modal-sub">Set an initial password — teacher uses this to log in</div>
+      <button class="modal-x" onclick="closeModal('addTeacherModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid c2" style="gap:14px">
+        <div class="form-group s2"><label>Full name <span class="req">*</span></label><input type="text" id="nt-name" placeholder="e.g. Mr. Chukwu Obinna"></div>
+        <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" id="nt-email" placeholder="teacher@school.ng"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="nt-phone" placeholder="+234 803 000 0000"></div>
+        <div class="form-group"><label>Subjects (comma-separated)</label><input type="text" id="nt-subject" placeholder="e.g. Mathematics, Physics"></div>
+        <div class="form-group"><label>Classes (comma-separated)</label><input type="text" id="nt-class" placeholder="e.g. SS 1A, SS 2B"></div>
+        <div class="divider" style="grid-column:span 2;margin:4px 0"></div>
+        <div class="form-group"><label>Initial Password <span class="req">*</span></label><input type="password" id="nt-pass" placeholder="Min. 6 characters"></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" placeholder="Re-enter password"></div>
+      </div>
+      <div class="notice info" style="margin-top:12px;font-size:12px">The teacher will use this password to log in. You can change it any time from the teacher list.</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal('addTeacherModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewTeacher()">Add Teacher</button>
+    </div>
+  </div>
+</div>
+
+<!-- Set Password Modal -->
+<div class="modal-backdrop" id="setPassModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-hd">
+      <div class="modal-title">Set Teacher Password</div>
+      <div class="modal-sub" id="sp-teacher-name">Mr. Chukwu Obinna</div>
+      <button class="modal-x" onclick="closeModal('setPassModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="sp-teacher-idx" value="0">
+      <div class="form-grid" style="gap:12px">
+        <div class="form-group"><label>New Password <span class="req">*</span></label><input type="password" id="sp-pass" placeholder="Min. 6 characters"></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" id="sp-pass2" placeholder="Re-enter password"></div>
+      </div>
+      <div class="notice warn" style="margin-top:12px;font-size:12px">⚠️ The teacher will need to use this new password on their next login. Share it securely.</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-secondary" onclick="closeModal('setPassModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTeacherPassword()">Set Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════ SCRIPTS ════════════════════ -->
+<script>
+// ── STATE ──
+let currentRole = null;
+let activeTeacherClass = null; // must be set before teacher can access task pages
+let selectedAuthRole = 'admin';
+let currentPage = '';
+
+const DEMO = {
+  admin:   { email:'admin@school.ng',   pass:'admin123',   name:'Admin User',           initials:'AD' },
+  teacher: { email:'teacher@school.ng', pass:'teacher123', name:'Mr. Chukwu Obinna',    initials:'CO' },
+  parent:  { email:'parent@school.ng',  pass:'parent123',  name:'Mrs. Blessing Okonkwo',initials:'BO' },
+};
+
+// ── AUTH ──
+function selectRole(r) {
+  selectedAuthRole = r;
+  ['admin','teacher','parent'].forEach(x => {
+    document.getElementById('rc-'+x).classList.toggle('selected', x===r);
+    document.getElementById('chk-'+x).style.opacity = x===r ? '1' : '0';
+    document.getElementById('chk-'+x).style.transform = x===r ? 'scale(1)' : 'scale(.5)';
+  });
+  const d = DEMO[r];
+  document.getElementById('authEmail').value = d.email;
+  document.getElementById('authPass').value = d.pass;
+}
+
+function doLogin() {
+  const em = document.getElementById('authEmail').value.trim();
+  const pw = document.getElementById('authPass').value.trim();
+  const d = DEMO[selectedAuthRole];
+  if (em !== d.email || pw !== d.pass) { toast('Invalid credentials', 'err'); return; }
+  currentRole = selectedAuthRole;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appShell').classList.add('visible');
+  buildShell();
+  toast('Welcome, ' + d.name.split(' ')[0] + '!', 'ok');
+}
+
+function logout() {
+  currentRole = null;
+  activeTeacherClass = null;
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('appShell').classList.remove('visible');
+  document.getElementById('pageContent').innerHTML = '';
+}
+
+// ── SHELL BUILDER ──
+function buildShell() {
+  const d = DEMO[currentRole];
+  const sb = document.getElementById('sidebar');
+  sb.className = 'sidebar ' + currentRole + '-sidebar';
+  document.getElementById('sbAvatar').textContent = d.initials;
+  document.getElementById('sbAvatar').className = 'sb-avatar ' + currentRole;
+  document.getElementById('sbUname').textContent = d.name;
+  document.getElementById('sbUrole').textContent = currentRole;
+  document.getElementById('sbModule').textContent = {admin:'Administration',teacher:'Teaching Dashboard',parent:'Parent Dashboard'}[currentRole];
+  document.getElementById('tbRolePill').textContent = currentRole;
+  document.getElementById('tbRolePill').className = 'tb-role-pill ' + currentRole;
+
+  buildNav();
+
+  if (currentRole === 'admin')   { showPage('a-dashboard'); }
+  if (currentRole === 'teacher') { showPage('t-dashboard'); }
+  if (currentRole === 'parent')  { showPage('p-dashboard'); }
+}
+
+// ── SVG ICONS ──
+const iconGrid = `<rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/><rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".4"/><rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".4"/>`;
+const iconDoc = `<path d="M3 2h7l4 4v8H3V2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 2v4h4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 8h6M5 10.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+const iconPeople = `<circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M14.5 14c0-2-1.3-3.2-2.5-3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+const iconGear = `<circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+const iconCalendar = `<rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 2v2M11 2v2M2 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+const iconChart = `<path d="M3 12l3-4 2 2 2-3 3 5H3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>`;
+const iconWallet = `<rect x="2" y="5" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M11 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0z" fill="currentColor"/><path d="M5 5V4a2 2 0 0 1 4 0v1" stroke="currentColor" stroke-width="1.3"/>`;
+const iconPlus    = `<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.5v5M5.5 8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+const iconTeacher = `<rect x="2" y="2" width="12" height="9" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 14l3-3 3 3M8 11V9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const iconFamily  = `<circle cx="5.5" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 13c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="5" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M14.5 13c0-1.5-1.1-2.8-2.5-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>`;
+
+// ── NAV CONFIG ──
+const NAV = {
+  admin: [
+    { section: 'Overview' },
+    { id:'a-dashboard', label:'Dashboard', icon:iconGrid },
+    { section: 'Admissions' },
+    { id:'a-applications', label:'Applications', icon:iconDoc, badge:'3', badgeClass:'amber' },
+    { id:'a-students', label:'All Students', icon:iconPeople },
+    { section: 'People' },
+    { id:'a-teachers', label:'All Teachers', icon:iconTeacher },
+    { id:'a-parents', label:'All Parents', icon:iconFamily },
+    { section: 'Settings' },
+    { id:'a-config', label:'Configuration', icon:iconGear },
+  ],
+  teacher: [
+    { section: 'Overview' },
+    { id:'t-dashboard', label:'Dashboard', icon:iconGrid },
+    { section: 'My Classes' },
+    { id:'t-myclass', label:'Select Class', icon:iconPeople },
+    { section: 'Class Tasks' },
+    { id:'t-attendance', label:'Attendance', icon:iconCalendar },
+    { id:'t-scores', label:'Enter Scores', icon:iconChart },
+    { id:'t-results', label:'Result Summary', icon:iconDoc },
+    { id:'t-classlist', label:'Student List', icon:iconPeople },
+    { id:'t-reportcards', label:'Report Cards', icon:iconDoc },
+  ],
+  parent: [
+    { section: 'My Child' },
+    { id:'p-dashboard', label:'Overview', icon:iconGrid },
+    { id:'p-results', label:'Results', icon:iconChart },
+    { id:'p-fees', label:'Fee Balance', icon:iconWallet, badge:'!', badgeClass:'red' },
+    { id:'p-attendance', label:'Attendance', icon:iconCalendar },
+    { id:'p-reports', label:'Report Cards', icon:iconDoc },
+    { section: 'Admission' },
+    { id:'p-apply', label:'New Application', icon:iconPlus },
+  ],
+};
+
+function buildNav() {
+  const cls = currentRole + '-nav';
+  const items = NAV[currentRole];
+  let html = '';
+  items.forEach(it => {
+    if (it.section) { html += `<div class="sb-section">${it.section}</div>`; return; }
+    const badge = it.badge ? `<span class="nav-badge ${it.badgeClass||'blue'}">${it.badge}</span>` : '';
+    html += `<div class="nav-item" id="nav-${it.id}" onclick="showPage('${it.id}')">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none">${it.icon}</svg>
+      ${it.label}${badge}
+    </div>`;
+  });
+  document.getElementById('navLinks').innerHTML = html;
+}
+
+// ── PAGE ROUTER ──
+const PAGE_META = {
+  'a-dashboard':    { crumb:'Overview',   title:'Dashboard' },
+  'a-applications': { crumb:'Admissions', title:'Applications' },
+  'a-students':     { crumb:'People',     title:'All Students' },
+  'a-teachers':     { crumb:'People',     title:'All Teachers' },
+  'a-parents':      { crumb:'People',     title:'All Parents' },
+  'a-config':       { crumb:'Settings',   title:'Configuration' },
+  't-dashboard':    { crumb:'Overview',   title:'Dashboard' },
+  't-myclass':      { crumb:'My Classes', title:'Select Class' },
+  't-attendance':   { crumb:'Classes',    title:'Attendance' },
+  't-scores':       { crumb:'Classes',    title:'Enter Scores' },
+  't-results':      { crumb:'Classes',    title:'Result Summary' },
+  't-classlist':    { crumb:'Students',   title:'Student List' },
+  't-reportcards':  { crumb:'Classes',    title:'Report Cards' },
+  'p-dashboard':    { crumb:'My Child',   title:'Overview' },
+  'p-results':      { crumb:'My Child',   title:'Results' },
+  'p-fees':         { crumb:'My Child',   title:'Fee Balance' },
+  'p-attendance':   { crumb:'My Child',   title:'Attendance' },
+  'p-reports':      { crumb:'My Child',   title:'Report Cards' },
+  'p-apply':        { crumb:'Admission',  title:'New Application' },
+};
+
+const TEACHER_TASK_PAGES = ['t-attendance','t-scores','t-results','t-classlist','t-reportcards'];
+
+function showPage(id) {
+  // Teacher must select a class before accessing task pages
+  if (currentRole === 'teacher' && TEACHER_TASK_PAGES.includes(id) && !activeTeacherClass) {
+    showPage('t-myclass');
+    toast('Please select a class first', 'err');
+    return;
+  }
+  currentPage = id;
+  const meta = PAGE_META[id] || {};
+  document.getElementById('tbCrumb').textContent = meta.crumb || '';
+  document.getElementById('tbTitle').textContent = meta.title || id;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.className = 'nav-item' + (n.id === 'nav-'+id ? ' active ' + currentRole + '-nav' : '');
+  });
+  document.getElementById('pageContent').innerHTML = PAGES[id] ? PAGES[id]() : '<div class="card">Coming soon.</div>';
+  if (INIT[id]) INIT[id]();
+}
+
+// ── PAGES ──
+const PAGES = {};
+const INIT  = {};
+
+// ── ADMIN DASHBOARD ──
+PAGES['a-dashboard'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">Good morning, Admin 👋</div><div class="section-sub">2025/2026 Academic Session</div></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <select class="btn btn-secondary" style="font-size:13px" onchange="toast('Dashboard filtered to '+this.value)">
+      <option>3rd Term — Current</option>
+      <option>2nd Term</option>
+      <option>1st Term</option>
+    </select>
+    <button class="btn btn-primary" onclick="showPage('a-applications')">Review Applications</button>
+  </div>
+</div>
+<div class="stats-grid cols-4">
+  <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-val">${ALL_STUDENTS.length}</div><div class="stat-delta up">↑ 12 this term</div></div>
+  <div class="stat-card"><div class="stat-label">Pending Applications</div><div class="stat-val">3</div><div class="stat-delta warn">Awaiting review</div></div>
+  <div class="stat-card"><div class="stat-label">Teaching Staff</div><div class="stat-val">${ALL_TEACHERS.length}</div><div class="stat-delta">Across all classes</div></div>
+  <div class="stat-card"><div class="stat-label">Total Fee Owed</div><div class="stat-val" style="font-size:22px">₦2.4M</div><div class="stat-delta down">Across 47 students</div></div>
+</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title">Term Overview — 3 Terms</div>
+    </div>
+    <table><thead><tr><th>Term</th><th>Students</th><th>Avg Attendance</th><th>Fee Collected</th><th>Status</th></tr></thead><tbody>
+      <tr><td><strong>1st Term</strong><div style="font-size:11px;color:var(--ink3)">Sep – Dec 2025</div></td><td style="font-family:var(--mono)">${ALL_STUDENTS.length}</td><td style="font-family:var(--mono)">87.2%</td><td style="font-family:var(--mono)">₦4.8M</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Closed</span></td></tr>
+      <tr><td><strong>2nd Term</strong><div style="font-size:11px;color:var(--ink3)">Jan – Mar 2026</div></td><td style="font-family:var(--mono)">${ALL_STUDENTS.length}</td><td style="font-family:var(--mono)">89.4%</td><td style="font-family:var(--mono)">₦5.1M</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Closed</span></td></tr>
+      <tr><td><strong>3rd Term</strong><div style="font-size:11px;color:var(--ink3)">Apr – Jul 2026</div></td><td style="font-family:var(--mono)">${ALL_STUDENTS.length}</td><td style="font-family:var(--mono)">88.4%</td><td style="font-family:var(--mono)">₦3.2M</td><td><span class="badge badge-new"><span class="badge-dot"></span>Current</span></td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px">Quick Actions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="qa-card" onclick="showPage('a-applications')"><div class="qa-icon">📋</div><div class="qa-label">Applications</div><div class="qa-desc">3 pending</div></div>
+      <div class="qa-card" onclick="showPage('a-students')"><div class="qa-icon">🎓</div><div class="qa-label">Students</div><div class="qa-desc">${ALL_STUDENTS.length} enrolled</div></div>
+      <div class="qa-card" onclick="showPage('a-teachers')"><div class="qa-icon">👨‍🏫</div><div class="qa-label">Teachers</div><div class="qa-desc">${ALL_TEACHERS.length} staff</div></div>
+      <div class="qa-card" onclick="openEduTrack()"><div class="qa-icon">💰</div><div class="qa-label">EduTrack</div><div class="qa-desc">Fee management</div></div>
+      <div class="qa-card" onclick="toast('Opening SRMS — Result Management System…','ok')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>
+      <div class="qa-card" onclick="toast('Opening Schoolkit Comms Portal…','ok')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">Messages &amp; notices</div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title" style="margin-bottom:14px">Recent Applications</div>
+  <table><thead><tr><th>Applicant</th><th>Class</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+    <tr><td><strong>Amara Okonkwo</strong></td><td>JSS 1</td><td style="font-family:var(--mono);font-size:12px">Apr 24</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Amara Okonkwo','JSS 1','Mrs. Blessing Okonkwo','Apr 24, 2026')">Review</button></td></tr>
+    <tr><td><strong>Chidi Eze</strong></td><td>SS 2</td><td style="font-family:var(--mono);font-size:12px">Apr 23</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Chidi Eze','SS 2','Mr. Emmanuel Eze','Apr 23, 2026')">Review</button></td></tr>
+    <tr><td><strong>Fatima Lawal</strong></td><td>JSS 3</td><td style="font-family:var(--mono);font-size:12px">Apr 22</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Fatima Lawal','JSS 3','Alhaji Musa Lawal','Apr 22, 2026')">Review</button></td></tr>
+    <tr><td><strong>Emeka Nwosu</strong></td><td>SS 1</td><td style="font-family:var(--mono);font-size:12px">Apr 20</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Approved</span></td><td><button class="btn btn-xs btn-ghost" onclick="openAppModal('Emeka Nwosu','SS 1','Mrs. Ada Nwosu','Apr 20, 2026','approved')">View</button></td></tr>
+  </tbody></table>
+</div>`;
+
+// ── ADMIN APPLICATIONS ──
+PAGES['a-applications'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">Applications</div><div class="section-sub">Review and process admission applications</div></div>
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filterRows(this,'all','app-row')">All</button>
+  <button class="filter-btn" onclick="filterRows(this,'pending','app-row')">Pending (3)</button>
+  <button class="filter-btn" onclick="filterRows(this,'approved','app-row')">Approved</button>
+  <button class="filter-btn" onclick="filterRows(this,'rejected','app-row')">Rejected</button>
+  <div class="search-box"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#a8adbf" stroke-width="1.3"/><path d="M10.5 10.5L14 14" stroke="#a8adbf" stroke-width="1.3" stroke-linecap="round"/></svg><input type="text" placeholder="Search applicant…" oninput="searchRows(this.value,'app-row')"></div>
+</div>
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ref</th><th>Applicant</th><th>Age</th><th>Class</th><th>Parent</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr class="app-row" data-status="pending"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-001</td><td><strong>Amara Okonkwo</strong></td><td>11</td><td>JSS 1</td><td>Mrs. Blessing Okonkwo</td><td style="font-family:var(--mono);font-size:11.5px">Apr 24</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Amara Okonkwo','JSS 1','Mrs. Blessing Okonkwo','Apr 24, 2026')">Review</button></td></tr>
+      <tr class="app-row" data-status="pending"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-002</td><td><strong>Chidi Eze</strong></td><td>15</td><td>SS 2</td><td>Mr. Emmanuel Eze</td><td style="font-family:var(--mono);font-size:11.5px">Apr 23</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Chidi Eze','SS 2','Mr. Emmanuel Eze','Apr 23, 2026')">Review</button></td></tr>
+      <tr class="app-row" data-status="pending"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-003</td><td><strong>Fatima Lawal</strong></td><td>13</td><td>JSS 3</td><td>Alhaji Musa Lawal</td><td style="font-family:var(--mono);font-size:11.5px">Apr 22</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary" onclick="openAppModal('Fatima Lawal','JSS 3','Alhaji Musa Lawal','Apr 22, 2026')">Review</button></td></tr>
+      <tr class="app-row" data-status="approved"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-004</td><td><strong>Emeka Nwosu</strong></td><td>14</td><td>SS 1</td><td>Mrs. Ada Nwosu</td><td style="font-family:var(--mono);font-size:11.5px">Apr 20</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Approved</span></td><td><button class="btn btn-xs btn-ghost" onclick="openAppModal('Emeka Nwosu','SS 1','Mrs. Ada Nwosu','Apr 20, 2026','approved')">View</button></td></tr>
+      <tr class="app-row" data-status="approved"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-005</td><td><strong>Ngozi Adeyemi</strong></td><td>12</td><td>JSS 2</td><td>Mr. Femi Adeyemi</td><td style="font-family:var(--mono);font-size:11.5px">Apr 18</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Approved</span></td><td><button class="btn btn-xs btn-ghost" onclick="openAppModal('Ngozi Adeyemi','JSS 2','Mr. Femi Adeyemi','Apr 18, 2026','approved')">View</button></td></tr>
+      <tr class="app-row" data-status="rejected"><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">APP-2026-006</td><td><strong>Kelechi Obi</strong></td><td>16</td><td>SS 3</td><td>Mrs. Chioma Obi</td><td style="font-family:var(--mono);font-size:11.5px">Apr 15</td><td><span class="badge badge-rejected"><span class="badge-dot"></span>Rejected</span></td><td><button class="btn btn-xs btn-ghost" onclick="openAppModal('Kelechi Obi','SS 3','Mrs. Chioma Obi','Apr 15, 2026','rejected')">View</button></td></tr>
+    </tbody>
+  </table></div>
+</div>`;
+
+// ── ADMIN STUDENTS ──
+// ── SHARED STUDENT REGISTRY (used by admin + teacher) ──
+const ALL_STUDENTS = [
+  {adm:'SKT/2026/001',name:'Emeka Nwosu',    cls:'SS 1', gender:'M',parent:'Mrs. Ada Nwosu',      phone:'+234 803 111 0001',enrolled:'Apr 20, 2026',fee:'Cleared',     teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2026/002',name:'Ngozi Adeyemi',  cls:'JSS 2',gender:'F',parent:'Mr. Femi Adeyemi',    phone:'+234 803 111 0009',enrolled:'Apr 18, 2026',fee:'₦65,000 owed',teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2025/284',name:'Adaeze Chukwu',  cls:'SS 3', gender:'F',parent:'Mr. Ifeanyi Chukwu',  phone:'+234 803 111 0010',enrolled:'Sep 2, 2025', fee:'Cleared',     teacher:'Mr. Emeka Ofor'},
+  {adm:'SKT/2025/283',name:'Tunde Bakare',   cls:'JSS 3',gender:'M',parent:'Mrs. Yetunde Bakare', phone:'+234 803 111 0011',enrolled:'Sep 2, 2025', fee:'₦120,000 owed',teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2025/180',name:'Ada Okafor',     cls:'SS 1', gender:'F',parent:'Mr. Emeka Okafor',    phone:'+234 803 111 0002',enrolled:'Sep 3, 2025', fee:'Cleared',     teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/175',name:'Chukwu Ben',     cls:'SS 1', gender:'M',parent:'Mrs. Ngozi Chukwu',   phone:'+234 803 111 0003',enrolled:'Sep 3, 2025', fee:'Cleared',     teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/168',name:'Fatima Sule',    cls:'SS 1', gender:'F',parent:'Alhaji Musa Sule',    phone:'+234 803 111 0004',enrolled:'Sep 4, 2025', fee:'₦40,000 owed',teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/160',name:'Tunde Ojo',      cls:'SS 1', gender:'M',parent:'Mr. Segun Ojo',       phone:'+234 803 111 0005',enrolled:'Sep 4, 2025', fee:'Cleared',     teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/120',name:'Amaka Obi',      cls:'SS 2', gender:'F',parent:'Mrs. Chioma Obi',     phone:'+234 803 111 0012',enrolled:'Sep 5, 2025', fee:'Cleared',     teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/118',name:'Ifeanyi Dike',   cls:'SS 2', gender:'M',parent:'Mr. Kelechi Dike',    phone:'+234 803 111 0013',enrolled:'Sep 5, 2025', fee:'₦25,000 owed',teacher:'Mr. Chukwu Obinna'},
+  {adm:'SKT/2025/080',name:'Chisom Nwoke',   cls:'JSS 3',gender:'F',parent:'Mrs. Uju Nwoke',      phone:'+234 803 111 0014',enrolled:'Sep 6, 2025', fee:'Cleared',     teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2025/077',name:'Dayo Okafor',    cls:'JSS 3',gender:'M',parent:'Mr. Bayo Okafor',     phone:'+234 803 111 0015',enrolled:'Sep 6, 2025', fee:'Cleared',     teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2025/070',name:'Aisha Musa',     cls:'JSS 3',gender:'F',parent:'Alhaji Musa Ibrahim', phone:'+234 803 111 0016',enrolled:'Sep 7, 2025', fee:'₦15,000 owed',teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2025/142',name:'Adaeze Nwosu',   cls:'JSS 3',gender:'F',parent:'Mrs. Ada Nwosu',      phone:'+234 803 111 0001',enrolled:'Sep 8, 2025', fee:'Cleared',     teacher:'Mrs. Aisha Bello'},
+  {adm:'SKT/2024/088',name:'Chukwudi Nwosu', cls:'SS 3', gender:'M',parent:'Mrs. Ada Nwosu',      phone:'+234 803 111 0001',enrolled:'Sep 2, 2024', fee:'₦120,000 owed',teacher:'Mr. Emeka Ofor'},
+];
+
+function adminStudentRows(filter, search) {
+  return ALL_STUDENTS
+    .filter(s => !filter || filter==='all' || s.cls===filter)
+    .filter(s => !search || s.name.toLowerCase().includes(search) || s.adm.toLowerCase().includes(search) || s.parent.toLowerCase().includes(search))
+    .map((s,i) => {
+      const owed = s.fee !== 'Cleared';
+      const idx = ALL_STUDENTS.indexOf(s);
+      return '<tr class="stu-row" data-cls="'+s.cls+'">' +
+        '<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">'+s.adm+'</td>' +
+        '<td><div style="font-weight:500">'+s.name+'</div><div style="font-size:11px;color:var(--ink3)">'+s.gender+' · '+s.cls+'</div></td>' +
+        '<td>'+s.cls+'</td>' +
+        '<td><div>'+s.parent+'</div><div style="font-size:11px;color:var(--ink3);font-family:var(--mono)">'+s.phone+'</div></td>' +
+        '<td style="font-family:var(--mono);font-size:11.5px">'+s.enrolled+'</td>' +
+        '<td style="font-size:11.5px;font-family:var(--mono)">'+s.teacher+'</td>' +
+        '<td><span class="badge '+(owed?'badge-pending':'badge-approved')+'"><span class="badge-dot"></span>'+s.fee+'</span></td>' +
+        '<td><button class="btn btn-xs btn-danger" onclick="removeStudent(\'+idx+\')">Remove</button></td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink3);padding:28px">No students found</td></tr>';
+}
+
+let adminStudentFilter = 'all';
+let adminStudentSearch = '';
+
+PAGES['a-students'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">All Students</div><div class="section-sub" id="stuCount">${ALL_STUDENTS.length} enrolled across all classes</div></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-secondary" onclick="toast('Exporting to CSV…')">Export CSV</button>
+    <button class="btn btn-primary" onclick="openAddStudentModal()">+ Add Student</button>
+  </div>
+</div>
+<div class="filters">
+  ${['All','JSS 1','JSS 2','JSS 3','SS 1','SS 2','SS 3'].map((c,i)=>`<button class="filter-btn${i===0?' active':''}" onclick="setStudentFilter(this,'${i===0?'all':c}')">${c}</button>`).join('')}
+  <div class="search-box"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#a8adbf" stroke-width="1.3"/><path d="M10.5 10.5L14 14" stroke="#a8adbf" stroke-width="1.3" stroke-linecap="round"/></svg><input type="text" placeholder="Search name, adm. no, parent…" oninput="setStudentSearch(this.value)"></div>
+</div>
+<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>
+  <thead><tr><th>Adm. No.</th><th>Student Name</th><th>Class</th><th>Parent / Guardian</th><th>Enrolled</th><th>Class Teacher</th><th>Fee Status</th><th></th></tr></thead>
+  <tbody id="adminStudentBody">${adminStudentRows('all','')}</tbody>
+</table></div></div>`;
+
+INIT['a-students'] = () => { adminStudentFilter='all'; adminStudentSearch=''; };
+
+function setStudentFilter(btn, val) {
+  adminStudentFilter = val;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const body = document.getElementById('adminStudentBody');
+  if (body) body.innerHTML = adminStudentRows(val, adminStudentSearch);
+}
+function setStudentSearch(val) {
+  adminStudentSearch = val.toLowerCase();
+  const body = document.getElementById('adminStudentBody');
+  if (body) body.innerHTML = adminStudentRows(adminStudentFilter, adminStudentSearch);
+}
+
+// ── ADMIN TEACHERS ──
+const ALL_TEACHERS = [
+  {name:'Mr. Chukwu Obinna',  email:'chukwu@greenfield.edu.ng', phone:'+234 803 200 0001', classes:['SS 1A','SS 2B'],  subjects:['Mathematics','Physics'],          status:'active',  joined:'Sep 2023'},
+  {name:'Mrs. Aisha Bello',   email:'aisha@greenfield.edu.ng',  phone:'+234 803 200 0002', classes:['JSS 2A','JSS 3C'],subjects:['English Language','Literature'],   status:'active',  joined:'Jan 2022'},
+  {name:'Mr. Emeka Ofor',     email:'emeka@greenfield.edu.ng',  phone:'+234 803 200 0003', classes:['SS 3A','SS 3B'],  subjects:['Chemistry','Biology'],            status:'active',  joined:'Sep 2021'},
+  {name:'Mrs. Funke Adeyemi', email:'funke@greenfield.edu.ng',  phone:'+234 803 200 0004', classes:['JSS 1A','JSS 1B'],subjects:['Basic Science','Social Studies'],  status:'active',  joined:'Sep 2024'},
+  {name:'Mr. Biodun Salami',  email:'biodun@greenfield.edu.ng', phone:'+234 803 200 0005', classes:['SS 2A'],          subjects:['Economics','Government'],          status:'on-leave',joined:'Sep 2020'},
+];
+
+function teacherRows() {
+  return ALL_TEACHERS.map((t,i) => '<tr class="teacher-row" data-status="'+t.status+'">' +
+    '<td><strong>'+t.name+'</strong></td>' +
+    '<td style="font-family:var(--mono);font-size:12px">'+t.email+'</td>' +
+    '<td style="font-family:var(--mono);font-size:12px">'+t.phone+'</td>' +
+    '<td style="font-size:12px">'+t.classes.join(', ')+'</td>' +
+    '<td style="font-size:12px">'+t.subjects.join(', ')+'</td>' +
+    '<td style="font-family:var(--mono);font-size:12px">'+t.joined+'</td>' +
+    '<td><span class="badge '+(t.status==='active'?'badge-approved':'badge-pending')+'"><span class="badge-dot"></span>'+t.status+'</span></td>' +
+    '<td><div style="display:flex;gap:4px">' +
+      '<button class="btn btn-xs btn-secondary" onclick="openSetPasswordModal(\'+i+\')" title="Set Password">🔑</button>' +
+      '<button class="btn btn-xs btn-danger" onclick="removeTeacher(\'+i+\')" title="Remove">✕</button>' +
+    '</div></td>' +
+  '</tr>').join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink3);padding:24px">No teachers found</td></tr>';
+}
+
+PAGES['a-teachers'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">All Teachers</div><div class="section-sub" id="teachCount">${ALL_TEACHERS.length} teaching staff</div></div>
+  <button class="btn btn-primary" onclick="openAddTeacherModal()">+ Add Teacher</button>
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filterTeachers(this,'all')">All</button>
+  <button class="filter-btn" onclick="filterTeachers(this,'active')">Active</button>
+  <button class="filter-btn" onclick="filterTeachers(this,'on-leave')">On Leave</button>
+  <div class="search-box"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#a8adbf" stroke-width="1.3"/><path d="M10.5 10.5L14 14" stroke="#a8adbf" stroke-width="1.3" stroke-linecap="round"/></svg><input type="text" placeholder="Search teacher…" oninput="searchTeachers(this.value)"></div>
+</div>
+<div class="notice info" style="margin-bottom:12px">🔑 Use the key icon to set or reset a teacher's portal password. Passwords are issued by admin only.</div>
+<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>
+  <thead><tr><th>Teacher Name</th><th>Email</th><th>Phone</th><th>Classes</th><th>Subjects</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody id="teacherBody">${teacherRows()}</tbody>
+</table></div></div>`;
+
+function filterTeachers(btn, status) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.teacher-row').forEach(r=>{ r.style.display=(status==='all'||r.dataset.status===status)?'':'none'; });
+}
+function searchTeachers(q) {
+  const lq = q.toLowerCase();
+  document.querySelectorAll('.teacher-row').forEach(r=>{ r.style.display=r.textContent.toLowerCase().includes(lq)?'':'none'; });
+}
+
+// ── ADMIN PARENTS ──
+const ALL_PARENTS = [
+  {name:'Mrs. Ada Nwosu',       phone:'+234 803 111 0001',email:'ada.nwosu@email.com',     wards:['Emeka Nwosu (SS 1)','Adaeze Nwosu (JSS 3)','Chukwudi Nwosu (SS 3)'],balance:'₦120,000 owed'},
+  {name:'Mr. Femi Adeyemi',     phone:'+234 803 111 0009',email:'femi.adeyemi@email.com',  wards:['Ngozi Adeyemi (JSS 2)'],                                             balance:'₦65,000 owed'},
+  {name:'Mr. Ifeanyi Chukwu',   phone:'+234 803 111 0010',email:'ifeanyi.chukwu@email.com',wards:['Adaeze Chukwu (SS 3)'],                                              balance:'Cleared'},
+  {name:'Mrs. Yetunde Bakare',  phone:'+234 803 111 0011',email:'yetunde.bakare@email.com',wards:['Tunde Bakare (JSS 3)'],                                              balance:'₦120,000 owed'},
+  {name:'Mr. Emeka Okafor',     phone:'+234 803 111 0002',email:'emeka.okafor@email.com',  wards:['Ada Okafor (SS 1)'],                                                 balance:'Cleared'},
+  {name:'Mrs. Ngozi Chukwu',    phone:'+234 803 111 0003',email:'ngozi.chukwu@email.com',  wards:['Chukwu Ben (SS 1)'],                                                 balance:'Cleared'},
+  {name:'Alhaji Musa Sule',     phone:'+234 803 111 0004',email:'musa.sule@email.com',     wards:['Fatima Sule (SS 1)'],                                                balance:'₦40,000 owed'},
+  {name:'Mr. Segun Ojo',        phone:'+234 803 111 0005',email:'segun.ojo@email.com',     wards:['Tunde Ojo (SS 1)'],                                                  balance:'Cleared'},
+];
+
+PAGES['a-parents'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">All Parents</div><div class="section-sub">${ALL_PARENTS.length} registered parents / guardians</div></div>
+  <div class="search-box" style="margin-left:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#a8adbf" stroke-width="1.3"/><path d="M10.5 10.5L14 14" stroke="#a8adbf" stroke-width="1.3" stroke-linecap="round"/></svg><input type="text" placeholder="Search parent, ward, email…" oninput="searchParents(this.value)"></div>
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filterParents(this,'all')">All</button>
+  <button class="filter-btn" onclick="filterParents(this,'owed')">Fee Outstanding</button>
+  <button class="filter-btn" onclick="filterParents(this,'cleared')">Fee Cleared</button>
+  <button class="filter-btn" onclick="filterParents(this,'multi')">Multiple Wards</button>
+</div>
+<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>
+  <thead><tr><th>Parent / Guardian</th><th>Phone</th><th>Email</th><th>Ward(s)</th><th>Total Wards</th><th>Fee Status</th></tr></thead>
+  <tbody id="parentBody">${ALL_PARENTS.map(p=>{
+    const owed=p.balance!=='Cleared';
+    const multi=p.wards.length>1;
+    return '<tr class="parent-row" data-status="'+(owed?'owed':'cleared')+'" data-multi="'+multi+'">' +
+      '<td><strong>'+p.name+'</strong></td>' +
+      '<td style="font-family:var(--mono);font-size:12px">'+p.phone+'</td>' +
+      '<td style="font-family:var(--mono);font-size:11px">'+p.email+'</td>' +
+      '<td style="font-size:12px">'+p.wards.join('<br>')+'</td>' +
+      '<td style="font-family:var(--mono);text-align:center">'+p.wards.length+(multi?' <span class="badge badge-info" style="font-size:9px">multi</span>':'')+'</td>' +
+      '<td><span class="badge '+(owed?'badge-pending':'badge-approved')+'"><span class="badge-dot"></span>'+p.balance+'</span></td>' +
+    '</tr>';
+  }).join('')}</tbody>
+</table></div></div>`;
+
+function filterParents(btn, mode) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.parent-row').forEach(r=>{
+    let show = true;
+    if (mode==='owed')    show = r.dataset.status==='owed';
+    if (mode==='cleared') show = r.dataset.status==='cleared';
+    if (mode==='multi')   show = r.dataset.multi==='true';
+    r.style.display = show ? '' : 'none';
+  });
+}
+function searchParents(q) {
+  const lq = q.toLowerCase();
+  document.querySelectorAll('.parent-row').forEach(r=>{ r.style.display=r.textContent.toLowerCase().includes(lq)?'':'none'; });
+}
+
+// ── ADMIN CONFIG ──
+PAGES['a-config'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">Configuration</div><div class="section-sub">System settings — super admin &amp; admin access</div></div>
+  <button class="btn btn-primary" onclick="saveConfig()">Save Changes</button>
+</div>
+<div class="two-col">
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title" style="margin-bottom:14px">Admission Number Format</div>
+      <div class="locked-banner" id="lockBanner" style="display:none">🔒 Format is locked — numbers have been issued. Only super admin can change.</div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Format pattern</label>
+        <input type="text" id="admFmt" value="SKT/{YEAR}/{SEQ}" oninput="updateAdmPrev()">
+        <div class="form-hint">Tokens: {YEAR} {SEQ} {CLASS}</div>
+      </div>
+      <div style="margin-bottom:12px">${['{YEAR}','{SEQ}','{CLASS}'].map(t=>`<span class="token-chip" onclick="document.getElementById('admFmt').value+=this.textContent.split(' ')[0];updateAdmPrev()">${t} </span>`).join('')}</div>
+      <div style="background:var(--blue-l);border-radius:var(--r);padding:13px 16px">
+        <div class="dl-label">Preview</div>
+        <div class="adm-preview" id="admPrev" style="margin:4px 0">SKT/2026/001</div>
+        <div style="font-size:11px;color:var(--ink3)">Next: <span id="admNext" style="font-family:var(--mono)">SKT/2026/004</span></div>
+      </div>
+      <div class="form-group" style="margin-top:12px">
+        <label>Sequence padding</label>
+        <select id="seqPad" onchange="updateAdmPrev()">
+          <option value="2">2 digits (01…)</option>
+          <option value="3" selected>3 digits (001…)</option>
+          <option value="4">4 digits (0001…)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Required Documents</div>
+      ${['Birth certificate','Passport photograph','Last report card','Medical record (optional)'].map((d,i)=>`<label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--paper2)"><input type="checkbox" ${i<3?'checked':''} style="width:auto"> ${d}</label>`).join('')}
+    </div>
+  </div>
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title" style="margin-bottom:12px">School Information</div>
+      <div class="form-grid" style="gap:12px">
+        <div class="form-group s2"><label>School name</label><input type="text" value="Greenfield Academy"></div>
+        <div class="form-group"><label>Email</label><input type="email" value="admin@greenfield.edu.ng"></div>
+        <div class="form-group"><label>Phone</label><input type="tel" value="+234 803 000 0001"></div>
+        <div class="form-group"><label>Address</label><input type="text" value="12 Education Road, Port Harcourt"></div>
+        <div class="form-group"><label>Academic Session</label><select><option>2025/2026</option><option>2024/2025</option></select></div>
+        <div class="form-group"><label>Current Term</label><select><option>3rd Term (Current)</option><option>2nd Term</option><option>1st Term</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px">Notification Settings</div>
+      ${['Email parent on application submission','Email parent on approval/rejection','SMS alert for fee due','Notify admin on new application'].map(n=>`<label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--paper2)"><input type="checkbox" checked style="width:auto"> ${n}</label>`).join('')}
+    </div>
+  </div>
+</div>`;
+
+INIT['a-config'] = () => updateAdmPrev();
+
+// ── TEACHER DASHBOARD ──
+PAGES['t-dashboard'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">Good morning, Mr. Chukwu 👋</div><div class="section-sub">3rd Term 2025/2026 · SS 1A, SS 2B, JSS 3C</div></div>
+  <button class="btn btn-primary green" onclick="showPage('t-attendance')">Mark Today's Attendance</button>
+</div>
+<div class="stats-grid cols-4">
+  <div class="stat-card"><div class="stat-label">My Students</div><div class="stat-val">87</div><div class="stat-delta">Across 3 classes</div></div>
+  <div class="stat-card"><div class="stat-label">Attendance Today</div><div class="stat-val">79<span style="font-size:14px;color:var(--ink3)">/87</span></div><div class="stat-delta up">90.8% present</div></div>
+  <div class="stat-card"><div class="stat-label">Scores Pending</div><div class="stat-val">2</div><div class="stat-delta warn">Subjects not submitted</div></div>
+  <div class="stat-card"><div class="stat-label">Avg Class Score</div><div class="stat-val">68.4</div><div class="stat-delta up">↑ 3.2 last term</div></div>
+</div>
+<div class="two-col">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">My Classes</div>
+    <table><thead><tr><th>Class</th><th>Students</th><th>Att. Today</th><th>Scores</th><th></th></tr></thead><tbody>
+      <tr><td><strong>SS 1A</strong></td><td>32</td><td><span class="badge badge-approved">30/32</span></td><td><span class="badge badge-approved">Submitted</span></td><td><button class="btn btn-xs btn-secondary" onclick="showPage('t-scores')">Scores</button></td></tr>
+      <tr><td><strong>SS 2B</strong></td><td>28</td><td><span class="badge badge-pending">26/28</span></td><td><span class="badge badge-pending">2 pending</span></td><td><button class="btn btn-xs btn-secondary" onclick="showPage('t-scores')">Scores</button></td></tr>
+      <tr><td><strong>JSS 3C</strong></td><td>27</td><td><span class="badge badge-approved">23/27</span></td><td><span class="badge badge-approved">Submitted</span></td><td><button class="btn btn-xs btn-secondary" onclick="showPage('t-scores')">Scores</button></td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">Quick Actions</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="qa-card" onclick="showPage('t-attendance')"><div class="qa-icon">✅</div><div class="qa-label">Attendance</div><div class="qa-desc">Mark today</div></div>
+      <div class="qa-card" onclick="showPage('t-scores')"><div class="qa-icon">📝</div><div class="qa-label">Enter Scores</div><div class="qa-desc">2 pending</div></div>
+      <div class="qa-card" onclick="showPage('t-results')"><div class="qa-icon">📊</div><div class="qa-label">Results</div><div class="qa-desc">View summary</div></div>
+      <div class="qa-card" onclick="showPage('t-classlist')"><div class="qa-icon">👥</div><div class="qa-label">Class List</div><div class="qa-desc">87 students</div></div>
+      <div class="qa-card" onclick="showPage('t-reportcards')" style="border-color:var(--gold)"><div class="qa-icon">🏅</div><div class="qa-label">Report Cards</div><div class="qa-desc">Generate PDF</div></div>
+    </div>
+  </div>
+</div>`;
+
+// ── TEACHER ATTENDANCE ──
+PAGES['t-attendance'] = function() {
+  var weekData = [['Emeka Nwosu','SS 1A','P','P','P','P','P'],['Ada Okafor','SS 1A','P','P','A','P','P'],['Chukwu Ben','SS 1A','P','L','P','P','A'],['Fatima Sule','SS 2B','A','P','P','P','P'],['Tunde Ojo','SS 2B','P','P','P','P','P'],['Ngozi Eze','JSS 3C','P','P','P','A','P']];
+  var weekRows = weekData.map(function(r,i){ var name=r[0],cls=r[1],days=r.slice(2); var pres=days.filter(function(d){return d==='P';}).length; var abs=days.filter(function(d){return d==='A';}).length; return '<tr><td style="font-family:var(--mono);color:var(--ink4);font-size:11px">'+(i+1)+'</td><td><strong>'+name+'</strong></td><td style="font-size:12px;color:var(--ink3)">'+cls+'</td>'+days.map(function(d){return '<td><span class="att-day att-'+d+'">'+d+'</span></td>';}).join('')+'<td><span style="font-family:var(--mono);color:var(--green)">'+pres+'</span></td><td><span style="font-family:var(--mono);color:var(--red)">'+abs+'</span></td></tr>'; }).join('');
+  return '<div class="section-hd"><div><div class="section-title">Attendance</div><div class="section-sub">Track daily attendance across your classes</div></div></div>' +
+  classBanner() +
+  '<div class="class-selector">' +
+    '<div class="form-group" style="min-width:140px"><label style="font-size:11px">Class</label>' +
+      '<select id="attClass" onchange="loadAttClass()">' +
+        '<option value="">— Select class —</option>' +
+        '<option value="SS1A"' + (activeTeacherClass&&activeTeacherClass.id==='SS1A'?' selected':'') + '>SS 1A (32 students)</option>' +
+        '<option value="SS2B"' + (activeTeacherClass&&activeTeacherClass.id==='SS2B'?' selected':'') + '>SS 2B (28 students)</option>' +
+        '<option value="JSS3C"' + (activeTeacherClass&&activeTeacherClass.id==='JSS3C'?' selected':'') + '>JSS 3C (27 students)</option>' +
+      '</select></div>' +
+    '<div class="form-group" style="min-width:140px"><label style="font-size:11px">Date</label>' +
+      '<input type="date" id="attDate" value="2026-04-27" style="padding:8px 12px;border:1.5px solid var(--border2);border-radius:var(--r);font-family:var(--sans);font-size:13px;outline:none"></div>' +
+    '<button class="btn btn-primary green" style="margin-top:16px" onclick="loadAttSheet()">Load Class &#8594;</button>' +
+  '</div>' +
+  '<div id="attSheetWrap" style="display:none">' +
+    '<div class="card" style="padding:0;overflow:hidden">' +
+      '<div style="padding:12px 16px;background:var(--green-l);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="font-size:13px;font-weight:500;color:var(--green)" id="attSheetTitle">SS 1A · April 27, 2026</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-xs btn-secondary" onclick="addAttStudentRow()">+ Add Student</button>' +
+          '<button class="btn btn-xs btn-secondary" onclick="markAllPresent()">All Present</button>' +
+          '<button class="btn btn-xs btn-primary green" onclick="saveAttSheet()">Save Attendance</button>' +
+        '</div></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>#</th><th>Student Name</th><th>Adm. No.</th><th>Status</th><th>Note</th></tr></thead>' +
+      '<tbody id="attSheetBody"></tbody></table></div>' +
+    '</div>' +
+  '</div>' +
+  '<div id="attHistoryCard" class="card" style="padding:0;overflow:hidden;margin-top:16px">' +
+    '<div style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500">Weekly Summary — All Classes</div>' +
+    '<div class="table-wrap"><table><thead><tr><th>#</th><th>Student Name</th><th>Class</th><th>Mon 21</th><th>Tue 22</th><th>Wed 23</th><th>Thu 24</th><th>Fri 25</th><th>Present</th><th>Absent</th></tr></thead>' +
+    '<tbody>' + weekRows + '</tbody></table></div>' +
+  '</div>';
+};
+
+// ── TEACHER SCORES ──
+PAGES['t-scores'] = function() {
+  var ac = activeTeacherClass;
+  var selSS1A  = ac && ac.id==='SS1A'  ? ' selected' : '';
+  var selSS2B  = ac && ac.id==='SS2B'  ? ' selected' : '';
+  var selJSS3C = ac && ac.id==='JSS3C' ? ' selected' : '';
+  return '<div class="section-hd"><div><div class="section-title">Enter Scores</div><div class="section-sub">3rd Term 2025/2026 · Select class then subject</div></div></div>' +
+  classBanner() +
+  '<div class="class-selector">' +
+    '<div class="form-group" style="min-width:130px"><label style="font-size:11px">Class</label>' +
+      '<select id="scoreClass" onchange="loadScoreClass()">' +
+        '<option value="">— Select class —</option>' +
+        '<option value="SS1A"' + selSS1A + '>SS 1A</option>' +
+        '<option value="SS2B"' + selSS2B + '>SS 2B</option>' +
+        '<option value="JSS3C"' + selJSS3C + '>JSS 3C</option>' +
+      '</select></div>' +
+    '<div class="form-group" style="min-width:180px"><label style="font-size:11px">Subject</label>' +
+      '<select id="scoreSubject"><option>Mathematics</option><option>English Language</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Economics</option></select></div>' +
+    '<div class="form-group" style="min-width:130px"><label style="font-size:11px">Term</label>' +
+      '<select id="scoreTerm"><option>3rd Term</option><option>2nd Term</option><option>1st Term</option></select></div>' +
+    '<button class="btn btn-primary green" style="margin-top:16px" onclick="loadMarkSheet()">Load Students &#8594;</button>' +
+  '</div>' +
+  '<div id="scoreSheetWrap" style="display:none">' +
+    '<div class="card" style="padding:0;overflow:hidden">' +
+      '<div style="padding:12px 16px;background:var(--green-l);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="font-size:13px;font-weight:500;color:var(--green)" id="scoreSheetTitle">SS 1A · Mathematics · 3rd Term</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button class="btn btn-xs btn-secondary" onclick="addStudentRow()">+ Add Student</button>' +
+          '<button class="btn btn-xs btn-primary green" onclick="saveMarkSheet()">Save All Scores</button>' +
+        '</div></div>' +
+      '<div class="table-wrap"><table><thead><tr><th>#</th><th>Student Name</th><th>Adm. No.</th><th>CA (40)</th><th>Exam (60)</th><th>Total</th><th>Grade</th></tr></thead>' +
+      '<tbody id="scoreSheetBody"></tbody></table></div>' +
+    '</div>' +
+  '</div>' +
+  '<div id="scoreStatusCard" class="card" style="padding:0;overflow:hidden;margin-top:16px">' +
+    '<div style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;color:var(--ink)">Score Entry Status — All Classes</div>' +
+    '<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Class</th><th>Term</th><th>Students</th><th>Entered</th><th>Status</th><th></th></tr></thead><tbody>' +
+      '<tr><td><strong>Mathematics</strong></td><td>SS 1A</td><td>3rd</td><td>32</td><td>32</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Complete</span></td><td><button class="btn btn-xs btn-ghost" onclick="quickLoadSheet(\'SS1A\',\'Mathematics\')">Edit</button></td></tr>' +
+      '<tr><td><strong>Physics</strong></td><td>SS 1A</td><td>3rd</td><td>32</td><td>32</td><td><span class="badge badge-approved"><span class="badge-dot"></span>Complete</span></td><td><button class="btn btn-xs btn-ghost" onclick="quickLoadSheet(\'SS1A\',\'Physics\')">Edit</button></td></tr>' +
+      '<tr><td><strong>Chemistry</strong></td><td>SS 2B</td><td>3rd</td><td>28</td><td>0</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary green" onclick="quickLoadSheet(\'SS2B\',\'Chemistry\')">Enter</button></td></tr>' +
+      '<tr><td><strong>Further Maths</strong></td><td>SS 2B</td><td>3rd</td><td>18</td><td>0</td><td><span class="badge badge-pending"><span class="badge-dot"></span>Pending</span></td><td><button class="btn btn-xs btn-primary green" onclick="quickLoadSheet(\'SS2B\',\'Further Maths\')">Enter</button></td></tr>' +
+    '</tbody></table></div>' +
+  '</div>';
+};
+
+// ── TEACHER RESULTS ──
+const tSubjects=['Mathematics','English','Physics','Chemistry','Biology','Economics'];
+const tStudents=['Emeka Nwosu','Ada Okafor','Chukwu Ben','Fatima Sule','Tunde Ojo','Ngozi Eze','Kemi Adeyemi','Wole Balogun'];
+PAGES['t-results'] = function() {
+  var clsLabel = activeTeacherClass ? activeTeacherClass.label : '—';
+  var hd = '<th>#</th><th>Student</th>' + tSubjects.map(function(s){ return '<th>'+s.split(' ')[0]+'</th>'; }).join('') + '<th>Total</th><th>Avg</th><th>Position</th>';
+  var rows = tStudents.map(function(st,i){
+    var scores = tSubjects.map(function(){ return Math.floor(Math.random()*35)+45; });
+    var tot = scores.reduce(function(a,b){ return a+b; },0);
+    var avg = (tot/tSubjects.length).toFixed(1);
+    return '<tr><td style="font-family:var(--mono);color:var(--ink4);font-size:11px">'+(i+1)+'</td><td><strong>'+st+'</strong></td>' +
+      scores.map(function(s){ return '<td style="font-family:var(--mono);font-size:12px;color:'+(s>=70?'var(--green)':s>=50?'var(--ink2)':'var(--red)')+'">'+s+'</td>'; }).join('') +
+      '<td style="font-family:var(--mono);font-weight:500">'+tot+'</td><td style="font-family:var(--mono)">'+avg+'</td><td style="font-family:var(--mono);color:var(--blue)">'+(i+1)+'</td></tr>';
+  }).join('');
+  return '<div class="section-hd"><div><div class="section-title">Result Summary</div><div class="section-sub">'+clsLabel+' &nbsp;·&nbsp; 3rd Term 2025/2026 &nbsp;·&nbsp; via SRMS</div></div>' +
+    '<button class="btn btn-secondary" onclick="toast(&apos;Exporting&hellip;&apos;)">Export PDF</button></div>' +
+    classBanner() +
+    '<div class="notice info">Results are read from SRMS and displayed here for review. To edit, go to <strong>Enter Scores</strong>.</div>' +
+    '<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>' +
+    '<thead><tr>'+hd+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+};
+
+// ── TEACHER CLASS LIST ──
+PAGES['t-classlist'] = function() {
+  var ac = activeTeacherClass;
+  var sub = ac ? ac.label+' · '+ac.students+' students' : 'Select a class first';
+  var clsStudents = ac ? ALL_STUDENTS.filter(function(s){ return s.cls === ({SS1A:'SS 1',SS2B:'SS 2',JSS3C:'JSS 3'}[ac.id]); }) : ALL_STUDENTS.filter(function(s){ return ['SS 1','SS 2','JSS 3'].includes(s.cls); });
+  var rows = clsStudents.map(function(s,i){
+    return '<tr><td style="font-family:var(--mono);color:var(--ink4);font-size:11px">'+(i+1)+'</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">'+s.adm+'</td>' +
+      '<td><strong>'+s.name+'</strong></td><td>'+s.gender+'</td><td>'+s.parent+'</td>' +
+      '<td style="font-family:var(--mono);font-size:12px">'+s.phone+'</td>' +
+      '<td><span class="badge '+(s.fee==='Cleared'?'badge-approved':'badge-pending')+'"><span class="badge-dot"></span>'+s.fee+'</span></td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--ink3);padding:24px">No students in this class yet</td></tr>';
+  return '<div class="section-hd"><div><div class="section-title">Student List</div><div class="section-sub">'+sub+'</div></div></div>' +
+    classBanner() +
+    '<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>' +
+    '<thead><tr><th>#</th><th>Adm. No.</th><th>Student Name</th><th>Gender</th><th>Parent</th><th>Phone</th><th>Fee Status</th></tr></thead>' +
+    '<tbody>'+rows+'</tbody></table></div></div>';
+};
+
+// ── TEACHER CLASS SELECTOR PAGE ──
+const TEACHER_CLASSES = [
+  {id:'SS1A',  label:'SS 1A',   students:32, subject:'Mathematics & Physics'},
+  {id:'SS2B',  label:'SS 2B',   students:28, subject:'Mathematics & Physics'},
+  {id:'JSS3C', label:'JSS 3C',  students:27, subject:'Basic Science'},
+];
+
+function setTeacherClass(id) {
+  activeTeacherClass = TEACHER_CLASSES.find(c=>c.id===id);
+  toast('Class set: ' + activeTeacherClass.label + ' — you can now access all class tasks', 'ok');
+  showPage('t-dashboard');
+}
+
+// Helper: banner shown at top of every teacher task page
+function classBanner() {
+  if (!activeTeacherClass) return '<div class="notice warn">⚠️ No class selected — <span style="cursor:pointer;text-decoration:underline;font-weight:500" onclick="showPage(\'t-myclass\')">select a class</span> to continue.</div>';
+  return '<div style="display:flex;align-items:center;justify-content:space-between;background:var(--green-l);border:1px solid #b0dece;border-radius:var(--r);padding:10px 16px;margin-bottom:18px">' +
+    '<div style="display:flex;align-items:center;gap:10px">' +
+      '<div style="width:32px;height:32px;border-radius:8px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">'+activeTeacherClass.label.replace(' ','')+'</div>' +
+      '<div><div style="font-size:13px;font-weight:500;color:var(--green)">'+activeTeacherClass.label+' &nbsp;·&nbsp; '+activeTeacherClass.students+' students</div>' +
+      '<div style="font-size:11px;color:var(--ink3)">'+activeTeacherClass.subject+'</div></div>' +
+    '</div>' +
+    '<button class="btn btn-xs btn-secondary" onclick="showPage(\'t-myclass\')">Change Class</button>' +
+  '</div>';
+}
+
+PAGES['t-myclass'] = function() {
+  var cards = TEACHER_CLASSES.map(function(c) {
+    var isActive = activeTeacherClass && activeTeacherClass.id === c.id;
+    var style = 'text-align:left;padding:20px;' + (isActive ? 'border-color:var(--green);background:var(--green-l);' : '');
+    var activeBadge = isActive ? '<div style="margin-top:8px"><span class="badge badge-approved"><span class="badge-dot"></span>Active</span></div>' : '';
+    return '<div class="qa-card" onclick="setTeacherClass(\'' + c.id + '\')" style="'+style+'">' +
+      '<div style="font-size:28px;font-weight:300;font-family:var(--serif);color:var(--green);margin-bottom:4px">'+c.label+'</div>' +
+      '<div style="font-size:13px;font-weight:500;color:var(--ink)">'+c.students+' students</div>' +
+      '<div style="font-size:11.5px;color:var(--ink3);margin-top:2px">'+c.subject+'</div>' +
+      activeBadge + '</div>';
+  }).join('');
+  var myStudents = ALL_STUDENTS.filter(function(s){ return ['SS 1','SS 2','JSS 3'].includes(s.cls); });
+  var stuRows = myStudents.map(function(s,i){
+    return '<tr><td style="font-family:var(--mono);color:var(--ink4);font-size:11px">'+(i+1)+'</td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">'+s.adm+'</td>' +
+      '<td><strong>'+s.name+'</strong></td><td>'+s.cls+'</td><td>'+s.gender+'</td>' +
+      '<td><span class="badge '+(s.fee==='Cleared'?'badge-approved':'badge-pending')+'"><span class="badge-dot"></span>'+s.fee+'</span></td></tr>';
+  }).join('');
+  return '<div class="section-hd"><div><div class="section-title">Select Your Class</div><div class="section-sub">Choose a class to unlock attendance, scores and results</div></div></div>' +
+    '<div class="notice info" style="margin-bottom:20px">You must select a class before marking attendance, entering scores, or viewing results. You can switch class at any time.</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:700px">' + cards + '</div>' +
+    '<div class="card" style="margin-top:20px;max-width:700px">' +
+      '<div class="card-title" style="margin-bottom:12px">All Students — Across My Classes</div>' +
+      '<div class="table-wrap"><table>' +
+        '<thead><tr><th>#</th><th>Adm. No.</th><th>Student Name</th><th>Class</th><th>Gender</th><th>Fee Status</th></tr></thead>' +
+        '<tbody>'+stuRows+'</tbody>' +
+      '</table></div>' +
+    '</div>';
+};
+
+// ── WARD DATA ──
+const WARDS = [
+  { id:1, name:'Emeka Nwosu',   adm:'SKT/2026/001', cls:'SS 1',  initials:'EN',
+    fees:{total:185000,paid:120000,owed:65000},
+    att:{pct:85,present:51,absent:7,late:2},
+    pos:8, posOf:32, avg:74.2,
+    subjects:[
+      {n:'Mathematics',      ca:32,exam:50,s:82},
+      {n:'English Language', ca:30,exam:46,s:76},
+      {n:'Physics',          ca:27,exam:44,s:71},
+      {n:'Chemistry',        ca:25,exam:43,s:68},
+      {n:'Biology',          ca:31,exam:48,s:79},
+      {n:'Economics',        ca:34,exam:51,s:85},
+      {n:'Government',       ca:29,exam:45,s:74},
+      {n:'Literature',       ca:24,exam:42,s:66},
+      {n:'Further Maths',    ca:18,exam:27,s:45},
+      {n:'French',           ca:28,exam:45,s:73},
+    ]
+  },
+  { id:2, name:'Adaeze Nwosu',  adm:'SKT/2025/142', cls:'JSS 3', initials:'AN',
+    fees:{total:140000,paid:140000,owed:0},
+    att:{pct:92,present:55,absent:4,late:1},
+    pos:3, posOf:28, avg:81.6,
+    subjects:[
+      {n:'Mathematics',    ca:35,exam:53,s:88},
+      {n:'English Language',ca:32,exam:50,s:82},
+      {n:'Basic Science',  ca:31,exam:48,s:79},
+      {n:'Social Studies', ca:33,exam:52,s:85},
+      {n:'CRK',            ca:36,exam:54,s:90},
+      {n:'French',         ca:29,exam:45,s:74},
+    ]
+  },
+  { id:3, name:'Chukwudi Nwosu',adm:'SKT/2024/088', cls:'SS 3',  initials:'CN',
+    fees:{total:200000,paid:80000,owed:120000},
+    att:{pct:78,present:47,absent:11,late:2},
+    pos:14, posOf:30, avg:62.1,
+    subjects:[
+      {n:'Mathematics',      ca:20,exam:38,s:58},
+      {n:'English Language', ca:25,exam:40,s:65},
+      {n:'Physics',          ca:22,exam:38,s:60},
+      {n:'Chemistry',        ca:20,exam:35,s:55},
+      {n:'Biology',          ca:24,exam:39,s:63},
+      {n:'Economics',        ca:28,exam:44,s:72},
+    ]
+  },
+];
+let activeWard = WARDS[0];
+
+function wardSwitcher(activePage) {
+  return '<div class="ward-switcher">' +
+    WARDS.map(w => '<div class="ward-btn' + (w.id===activeWard.id?' active':'') + '" onclick="switchWard('+w.id+',\''+activePage+'\')"><div class="ward-avatar">'+w.initials+'</div><div><div class="ward-name">'+w.name+'</div><div class="ward-class">'+w.adm+' · '+w.cls+'</div></div></div>').join('') +
+  '</div>';
+}
+function switchWard(id, page) {
+  activeWard = WARDS.find(w=>w.id===id);
+  showPage(page);
+}
+
+function gradeOf(s){return s>=75?'A':s>=65?'B':s>=55?'C':s>=45?'D':'F';}
+function fillOf(s){return s>=65?'fill-high':s>=50?'fill-mid':'fill-low';}
+
+// ── PARENT DASHBOARD ──
+PAGES['p-dashboard'] = () => {
+  const w = activeWard;
+  const feeNotice = w.fees.owed > 0
+    ? '<div class="notice danger">⚠️ <strong>'+w.name+'</strong> has an outstanding balance of <strong>₦'+w.fees.owed.toLocaleString()+'</strong>. <span style="cursor:pointer;text-decoration:underline" onclick="showPage(\'p-fees\')">Pay via EduTrack →</span></div>'
+    : '<div class="notice ok">✓ All fees cleared for <strong>'+w.name+'</strong> this term.</div>';
+  return '<div class="section-hd"><div><div class="section-title">Welcome, Mrs. Okonkwo 👋</div><div class="section-sub">2025/2026 Session · 3rd Term</div></div></div>' +
+  wardSwitcher('p-dashboard') +
+  '<div class="stats-grid cols-3">' +
+    '<div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-val">'+w.avg+'</div><div class="stat-delta up">Position '+w.pos+'/'+w.posOf+' in class</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Attendance</div><div class="stat-val">'+w.att.pct+'<span style="font-size:16px;color:var(--ink3)">%</span></div><div class="stat-delta">'+w.att.present+' present / '+w.att.absent+' absent</div></div>' +
+    '<div class="stat-card"><div class="stat-label">Fee Outstanding</div><div class="stat-val" style="font-size:22px;color:'+(w.fees.owed>0?'var(--red)':'var(--green)')+'">₦'+w.fees.owed.toLocaleString()+'</div><div class="stat-delta '+(w.fees.owed>0?'down':'up')+'">'+(w.fees.owed>0?'Due before end of term':'All cleared')+'</div></div>' +
+  '</div>' +
+  feeNotice +
+  '<div class="two-col">' +
+    '<div class="card"><div class="card-title" style="margin-bottom:14px">Recent Results — 3rd Term</div>' +
+      '<table><thead><tr><th>Subject</th><th>Score</th><th>Grade</th></tr></thead><tbody>' +
+        w.subjects.slice(0,5).map(({n,s})=>'<tr><td>'+n+'</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill '+fillOf(s)+'" style="width:'+s+'%"></div></div><div class="score-n">'+s+'</div></div></td><td style="font-family:var(--mono);color:'+(s>=65?'var(--green)':'var(--amber)')+'">'+gradeOf(s)+'</td></tr>').join('') +
+      '</tbody></table>' +
+      '<button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="showPage(\'p-results\')">View all results →</button>' +
+    '</div>' +
+    '<div>' +
+      '<div class="card" style="margin-bottom:16px"><div class="card-title" style="margin-bottom:12px">Quick Links</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<div class="qa-card" onclick="showPage(\'p-fees\')"><div class="qa-icon">💰</div><div class="qa-label">Pay Fees</div><div class="qa-desc">Via EduTrack</div></div>' +
+        '<div class="qa-card" onclick="showPage(\'p-reports\')"><div class="qa-icon">📄</div><div class="qa-label">Report Cards</div><div class="qa-desc">Download PDF</div></div>' +
+        '<div class="qa-card" onclick="showPage(\'p-attendance\')"><div class="qa-icon">📅</div><div class="qa-label">Attendance</div><div class="qa-desc">'+w.att.pct+'% present</div></div>' +
+        '<div class="qa-card" onclick="showPage(\'p-apply\')"><div class="qa-icon">✏️</div><div class="qa-label">New Admission</div><div class="qa-desc">Apply now</div></div>' +
+        '<div class="qa-card" onclick="toast(\'Opening SRMS…\',\'ok\')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>' +
+        '<div class="qa-card" onclick="toast(\'Opening Comms Portal…\',\'ok\')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">School notices</div></div>' +
+      '</div></div>' +
+      '<div class="card"><div class="card-title" style="margin-bottom:10px">Fee Summary — '+w.name+'</div>' +
+        '<div class="fee-row"><span>Total fees</span><span class="fee-amt neut">₦'+w.fees.total.toLocaleString()+'</span></div>' +
+        '<div class="fee-row"><span>Amount paid</span><span class="fee-amt paid">₦'+w.fees.paid.toLocaleString()+'</span></div>' +
+        '<div class="fee-row"><span style="font-weight:500">Balance</span><span class="fee-amt '+(w.fees.owed>0?'owed':'paid')+'">₦'+w.fees.owed.toLocaleString()+'</span></div>' +
+        (w.fees.owed>0?'<button class="btn btn-primary gold btn-sm" style="margin-top:12px;width:100%" onclick="toast(\'Redirecting to EduTrack\u2026\')">Pay Now → EduTrack</button>':'') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+};
+
+// ── PARENT RESULTS ──
+PAGES['p-results'] = () => {
+  const w = activeWard;
+  return '<div class="section-hd"><div><div class="section-title">Academic Results</div><div class="section-sub">'+w.name+' · '+w.cls+' · via SRMS</div></div>' +
+    '<select class="btn btn-secondary" style="font-size:13px"><option>3rd Term 2025/2026</option><option>2nd Term 2025/2026</option><option>1st Term 2025/2026</option></select></div>' +
+    wardSwitcher('p-results') +
+    '<div class="stats-grid cols-3" style="margin-bottom:18px">' +
+      '<div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-val">'+w.avg+'</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Position in Class</div><div class="stat-val">'+w.pos+'<span style="font-size:14px;color:var(--ink3)">/'+w.posOf+'</span></div></div>' +
+      '<div class="stat-card"><div class="stat-label">Subjects Passed</div><div class="stat-val">'+w.subjects.filter(s=>s.s>=45).length+'<span style="font-size:14px;color:var(--ink3)">/'+w.subjects.length+'</span></div></div>' +
+    '</div>' +
+    '<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>' +
+      '<thead><tr><th>Subject</th><th>Score / 100</th><th>Grade</th><th>Remark</th></tr></thead>' +
+      '<tbody>'+w.subjects.map(({n,s})=>'<tr><td style="font-weight:500">'+n+'</td><td><div class="score-bar-wrap"><div class="score-bar"><div class="score-fill '+fillOf(s)+'" style="width:'+s+'%"></div></div><div class="score-n">'+s+'</div></div></td><td style="font-family:var(--mono);font-weight:600;color:'+(s>=65?'var(--green)':s>=50?'var(--amber)':'var(--red)')+'">'+gradeOf(s)+'</td><td style="color:var(--ink3);font-size:12px">'+(s>=75?'Excellent':s>=65?'Good':s>=55?'Average':s>=45?'Pass':'Fail')+'</td></tr>').join('')+'</tbody>' +
+    '</table></div></div>';
+};
+
+// ── PARENT FEES ──
+PAGES['p-fees'] = () => {
+  const w = activeWard;
+  return '<div class="section-hd"><div><div class="section-title">Fee Balance</div><div class="section-sub">'+w.name+' · '+w.cls+' · via EduTrack</div></div>' +
+    (w.fees.owed>0?'<button class="btn btn-primary gold" onclick="toast(\'Redirecting to EduTrack\u2026\')">Pay Now → EduTrack</button>':'') + '</div>' +
+    wardSwitcher('p-fees') +
+    '<div class="stats-grid cols-3" style="margin-bottom:18px">' +
+      '<div class="stat-card"><div class="stat-label">Total Fees</div><div class="stat-val" style="font-size:22px">₦'+w.fees.total.toLocaleString()+'</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Amount Paid</div><div class="stat-val" style="font-size:22px;color:var(--green)">₦'+w.fees.paid.toLocaleString()+'</div></div>' +
+      '<div class="stat-card"><div class="stat-label">Outstanding</div><div class="stat-val" style="font-size:22px;color:'+(w.fees.owed>0?'var(--red)':'var(--green)')+'">₦'+w.fees.owed.toLocaleString()+'</div></div>' +
+    '</div>' +
+    (w.fees.owed>0?'<div class="notice danger">Balance of <strong>₦'+w.fees.owed.toLocaleString()+'</strong> is due before end of term.</div>':'<div class="notice ok">✓ All fees for '+w.name+' are fully cleared for this term.</div>') +
+    '<div class="two-col">' +
+      '<div class="card"><div class="card-title" style="margin-bottom:12px">Fee Breakdown — 3rd Term</div>' +
+        [['Tuition fee','₦80,000'],['Development levy','₦25,000'],['Sports & activities','₦15,000'],['Library fee','₦10,000'],['Exam fee','₦55,000']].map(([d,a])=>'<div class="fee-row"><span>'+d+'</span><span class="fee-amt neut">'+a+'</span></div>').join('') +
+        '<div class="divider"></div><div class="fee-row"><strong>Total</strong><strong class="fee-amt neut">₦'+w.fees.total.toLocaleString()+'</strong></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-title" style="margin-bottom:12px">Payment History</div>' +
+        '<div class="fee-row"><div><div>Payment 1</div><div style="font-size:11px;color:var(--ink3);font-family:var(--mono)">Feb 3, 2026 · Bank transfer · REF-20260203</div></div><div style="display:flex;align-items:center;gap:8px"><span class="fee-amt paid">₦70,000</span><button class="btn btn-xs btn-secondary" onclick="openEduTrack(\'receipt\')">Receipt</button></div></div>' +
+        '<div class="fee-row"><div><div>Payment 2</div><div style="font-size:11px;color:var(--ink3);font-family:var(--mono)">Mar 15, 2026 · Bank transfer · REF-20260315</div></div><div style="display:flex;align-items:center;gap:8px"><span class="fee-amt paid">₦'+Math.max(0,w.fees.paid-70000).toLocaleString()+'</span><button class="btn btn-xs btn-secondary" onclick="openEduTrack(\'receipt\')">Receipt</button></div></div>' +
+        '<div class="divider"></div><div class="fee-row"><strong>Remaining</strong><strong class="fee-amt '+(w.fees.owed>0?'owed':'paid')+'">₦'+w.fees.owed.toLocaleString()+'</strong></div>' +
+        '<button class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%" onclick="openEduTrack(\'receipts\')">📄 View All Receipts in EduTrack</button>' +
+        (w.fees.owed>0?'<button class="btn btn-primary gold btn-sm" style="margin-top:8px;width:100%" onclick="openEduTrack(\'pay\')">Complete Payment → EduTrack</button>':'') +
+      '</div>' +
+    '</div>';
+};
+
+// ── PARENT ATTENDANCE ──
+const attWeeks=[{l:'Wk 1',d:['P','P','P','P','P']},{l:'Wk 2',d:['P','P','A','P','P']},{l:'Wk 3',d:['P','L','P','P','A']},{l:'Wk 4',d:['P','P','P','P','P']},{l:'Wk 5',d:['A','P','P','P','P']},{l:'Wk 6',d:['P','P','P','A','P']},{l:'Wk 7',d:['P','P','L','P','P']},{l:'Wk 8',d:['A','P','P','P','P']}];
+PAGES['p-attendance'] = () => {
+  const w = activeWard;
+  const dash = Math.round((276.5*(1-(w.att.pct/100))));
+  return '<div class="section-hd"><div><div class="section-title">Attendance</div><div class="section-sub">'+w.name+' · '+w.cls+' · 3rd Term</div></div>' +
+    '<select class="btn btn-secondary" style="font-size:13px"><option>3rd Term 2025/2026</option><option>2nd Term 2025/2026</option></select></div>' +
+    wardSwitcher('p-attendance') +
+    '<div style="display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start">' +
+      '<div class="card" style="text-align:center;padding:24px">' +
+        '<div class="ring-wrap"><svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="44" fill="none" stroke="var(--paper3)" stroke-width="9"/><circle cx="55" cy="55" r="44" fill="none" stroke="var(--green)" stroke-width="9" stroke-dasharray="276.5" stroke-dashoffset="'+dash+'" stroke-linecap="round"/></svg>' +
+          '<div class="ring-inner"><div style="font-family:var(--serif);font-size:22px;color:var(--ink)">'+w.att.pct+'%</div><div style="font-size:10px;color:var(--ink3);font-family:var(--mono)">present</div></div></div>' +
+        '<div style="margin-top:16px;display:flex;gap:14px;justify-content:center">' +
+          '<div><div style="font-family:var(--serif);font-size:22px;color:var(--green)">'+w.att.present+'</div><div style="font-size:10px;color:var(--ink3);font-family:var(--mono)">Present</div></div>' +
+          '<div><div style="font-family:var(--serif);font-size:22px;color:var(--red)">'+w.att.absent+'</div><div style="font-size:10px;color:var(--ink3);font-family:var(--mono)">Absent</div></div>' +
+          '<div><div style="font-family:var(--serif);font-size:22px;color:var(--amber)">'+w.att.late+'</div><div style="font-size:10px;color:var(--ink3);font-family:var(--mono)">Late</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>' +
+        '<thead><tr><th>Week</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr></thead>' +
+        '<tbody>'+attWeeks.map(wk=>'<tr><td style="font-family:var(--mono);font-size:11px;color:var(--ink3)">'+wk.l+'</td>'+wk.d.map(d=>'<td><span class="att-day att-'+d+'">'+d+'</span></td>').join('')+'</tr>').join('')+'</tbody>' +
+      '</table></div></div>' +
+    '</div>';
+};
+
+// ── PARENT REPORT CARDS ──
+PAGES['p-reports'] = () => {
+  const w = activeWard;
+  const terms = [
+    {label:'3rd Term Report · 2025/2026', date:'Apr 20, 2026', size:'245 KB', term:'3rd', latest:true},
+    {label:'2nd Term Report · 2025/2026', date:'Jan 14, 2026', size:'238 KB', term:'2nd', latest:false},
+    {label:'1st Term Report · 2025/2026', date:'Sep 28, 2025', size:'231 KB', term:'1st', latest:false},
+    {label:'3rd Term Report · 2024/2025', date:'Apr 22, 2025', size:'228 KB', term:'3rd', latest:false},
+  ];
+  return '<div class="section-hd"><div><div class="section-title">Report Cards</div><div class="section-sub">'+w.name+' · '+w.cls+' · via SRMS</div></div></div>' +
+    wardSwitcher('p-reports') +
+    '<div class="two-col">' +
+      '<div class="card">' +
+        '<div class="card-title" style="margin-bottom:4px">Available Reports — '+w.name+'</div>' +
+        '<div class="card-sub" style="margin-bottom:16px">Generated by SRMS · Click Download to get PDF</div>' +
+        terms.map(t=>
+          '<div class="rc-item"><div>' +
+            '<div style="font-weight:500;font-size:13px">'+t.label+(t.latest?' <span class="badge badge-new" style="font-size:10px;margin-left:6px">Latest</span>':'')+'</div>' +
+            '<div style="font-size:11px;color:var(--ink3);font-family:var(--mono);margin-top:2px">Generated '+t.date+' · '+t.size+'</div>' +
+          '</div><button class="btn btn-sm '+(t.latest?'btn-primary gold':'btn-secondary')+'" onclick="downloadReportCard(\''+w.name+'\',\''+t.label+'\')">↓ Download</button></div>'
+        ).join('') +
+      '</div>' +
+      '<div class="card" style="background:var(--paper);border:1.5px dashed var(--border2)">' +
+        '<div class="card-title" style="margin-bottom:8px">📋 Report Card Preview</div>' +
+        '<div class="card-sub" style="margin-bottom:14px">Click any Download button to generate a print-ready PDF</div>' +
+        '<div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px;font-size:12px">' +
+          '<div style="text-align:center;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:10px">' +
+            '<div style="font-family:var(--serif);font-size:16px;font-weight:600">Greenfield Academy</div>' +
+            '<div style="font-size:11px;color:var(--ink3)">12 Education Road, Port Harcourt</div>' +
+            '<div style="font-size:13px;font-weight:600;margin-top:6px">STUDENT REPORT CARD</div>' +
+            '<div style="font-size:11px">3rd Term · 2025/2026 Session</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:10px">' +
+            '<div><span style="color:var(--ink3)">Name:</span> <strong>'+w.name+'</strong></div>' +
+            '<div><span style="color:var(--ink3)">Adm. No:</span> <strong style="font-family:var(--mono)">'+w.adm+'</strong></div>' +
+            '<div><span style="color:var(--ink3)">Class:</span> <strong>'+w.cls+'</strong></div>' +
+            '<div><span style="color:var(--ink3)">Position:</span> <strong>'+w.pos+' of '+w.posOf+'</strong></div>' +
+          '</div>' +
+          w.subjects.slice(0,4).map(s=>'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--paper2);font-size:11px"><span>'+s.n+'</span><strong style="font-family:var(--mono)">'+(s.s)+'/100</strong></div>').join('') +
+          '<div style="text-align:center;margin-top:10px;font-size:11px;color:var(--ink3)">… and '+(w.subjects.length-4)+' more subjects</div>' +
+        '</div>' +
+        '<button class="btn btn-primary gold" style="width:100%;margin-top:12px" onclick="downloadReportCard(\''+w.name+'\',\'3rd Term Report · 2025/2026\')">↓ Download Full PDF</button>' +
+      '</div>' +
+    '</div>';
+};
+
+// ── PARENT APPLY ──
+let applyStep = 1;
+PAGES['p-apply'] = () => `
+<div class="section-hd">
+  <div><div class="section-title">New Admission Application</div><div class="section-sub">Fill all required fields to submit</div></div>
+</div>
+<div class="steps" id="applySteps">
+  <div class="step"><div class="step-n act" id="sn1">1</div><div class="step-lbl act" id="sl1">Student Info</div></div>
+  <div class="step-line" id="sln1"></div>
+  <div class="step"><div class="step-n" id="sn2">2</div><div class="step-lbl" id="sl2">Parent / Guardian</div></div>
+  <div class="step-line" id="sln2"></div>
+  <div class="step"><div class="step-n" id="sn3">3</div><div class="step-lbl" id="sl3">Documents</div></div>
+  <div class="step-line" id="sln3"></div>
+  <div class="step"><div class="step-n" id="sn4">4</div><div class="step-lbl" id="sl4">Review &amp; Submit</div></div>
+</div>
+<div id="applyStep1" class="card">
+  <div class="card-title" style="margin-bottom:16px">Student Information</div>
+  <div class="form-grid c2">
+    <div class="form-group"><label>First name <span class="req">*</span></label><input type="text" id="af-fn" placeholder="e.g. Amara"></div>
+    <div class="form-group"><label>Last name <span class="req">*</span></label><input type="text" id="af-ln" placeholder="e.g. Okonkwo"></div>
+    <div class="form-group"><label>Date of birth <span class="req">*</span></label><input type="date" id="af-dob"></div>
+    <div class="form-group"><label>Gender <span class="req">*</span></label><select id="af-gen"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+    <div class="form-group"><label>Class applying for <span class="req">*</span></label><select id="af-cls"><option value="">Select…</option><option>JSS 1</option><option>JSS 2</option><option>JSS 3</option><option>SS 1</option><option>SS 2</option><option>SS 3</option></select></div>
+    <div class="form-group"><label>Previous school</label><input type="text" id="af-ps" placeholder="e.g. Greenwood Primary"></div>
+    <div class="form-group s2"><label>Home address <span class="req">*</span></label><input type="text" id="af-addr" placeholder="Full address"></div>
+  </div>
+  <div style="margin-top:18px;display:flex;justify-content:flex-end"><button class="btn btn-primary gold" onclick="applyGoStep(2)">Continue →</button></div>
+</div>
+<div id="applyStep2" class="card" style="display:none">
+  <div class="card-title" style="margin-bottom:16px">Parent / Guardian Information</div>
+  <div class="form-grid c2">
+    <div class="form-group"><label>Full name <span class="req">*</span></label><input type="text" placeholder="e.g. Mrs. Blessing Okonkwo"></div>
+    <div class="form-group"><label>Relationship</label><select><option>Mother</option><option>Father</option><option>Guardian</option></select></div>
+    <div class="form-group"><label>Phone <span class="req">*</span></label><input type="tel" placeholder="+234 803 000 0000"></div>
+    <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" placeholder="parent@email.com"></div>
+    <div class="form-group"><label>Occupation</label><input type="text" placeholder="e.g. Civil Servant"></div>
+    <div class="form-group"><label>NIN</label><input type="text" placeholder="National ID number"></div>
+  </div>
+  <div style="margin-top:18px;display:flex;justify-content:space-between"><button class="btn btn-secondary" onclick="applyGoStep(1)">← Back</button><button class="btn btn-primary gold" onclick="applyGoStep(3)">Continue →</button></div>
+</div>
+<div id="applyStep3" class="card" style="display:none">
+  <div class="card-title" style="margin-bottom:4px">Document Uploads</div>
+  <div class="card-sub" style="margin-bottom:16px">Hosted on Supabase Storage · Max 5MB · PDF, JPG, PNG</div>
+  <div class="three-col gap-sm">
+    <div class="form-group"><label>Birth certificate <span class="req">*</span></label><div class="upload-zone" id="uz1" onclick="fakeUpload('uz1','birth_cert.pdf')"><div style="font-size:20px;margin-bottom:6px">📄</div><div style="font-size:12px;color:var(--ink3)">Click to upload</div></div></div>
+    <div class="form-group"><label>Passport photo <span class="req">*</span></label><div class="upload-zone" id="uz2" onclick="fakeUpload('uz2','passport_photo.jpg')"><div style="font-size:20px;margin-bottom:6px">🖼</div><div style="font-size:12px;color:var(--ink3)">Click to upload</div></div></div>
+    <div class="form-group"><label>Last report card <span class="req">*</span></label><div class="upload-zone" id="uz3" onclick="fakeUpload('uz3','report_card.pdf')"><div style="font-size:20px;margin-bottom:6px">📋</div><div style="font-size:12px;color:var(--ink3)">Click to upload</div></div></div>
+  </div>
+  <div style="margin-top:18px;display:flex;justify-content:space-between"><button class="btn btn-secondary" onclick="applyGoStep(2)">← Back</button><button class="btn btn-primary gold" onclick="applyGoStep(4)">Continue →</button></div>
+</div>
+<div id="applyStep4" class="card" style="display:none">
+  <div class="card-title" style="margin-bottom:14px">Review &amp; Submit</div>
+  <div style="background:var(--paper);border-radius:var(--r);padding:14px 16px;margin-bottom:12px">
+    <div class="dl-label" style="margin-bottom:8px">STUDENT</div>
+    <div class="detail-grid">
+      <div class="dl"><div class="dl-label">Name</div><div class="dl-val" id="rv-name">—</div></div>
+      <div class="dl"><div class="dl-label">Class</div><div class="dl-val" id="rv-cls">—</div></div>
+      <div class="dl"><div class="dl-label">DOB</div><div class="dl-val" id="rv-dob">—</div></div>
+      <div class="dl"><div class="dl-label">Gender</div><div class="dl-val" id="rv-gen">—</div></div>
+    </div>
+  </div>
+  <div class="notice ok" style="font-size:12.5px">✓ 3 documents uploaded — birth_cert.pdf, passport_photo.jpg, report_card.pdf</div>
+  <div class="notice info" style="font-size:12.5px;margin-top:8px">By submitting you confirm all information is accurate. You'll hear back within 3–5 working days.</div>
+  <div style="margin-top:18px;display:flex;justify-content:space-between"><button class="btn btn-secondary" onclick="applyGoStep(3)">← Back</button><button class="btn btn-primary gold" onclick="submitApply()">Submit Application</button></div>
+</div>`;
+
+INIT['p-apply'] = () => { applyStep = 1; };
+
+// ── LOGIC ──
+function applyGoStep(n) {
+  const old = document.getElementById('applyStep' + applyStep);
+  if (old) old.style.display = 'none';
+  const nw = document.getElementById('applyStep' + n);
+  if (nw) nw.style.display = '';
+  for (let i = 1; i <= 4; i++) {
+    const sn = document.getElementById('sn'+i);
+    const sl = document.getElementById('sl'+i);
+    const ln = document.getElementById('sln'+i);
+    if (!sn) continue;
+    if (i < n) { sn.className='step-n done'; sn.textContent='✓'; sl.className='step-lbl done'; if(ln)ln.className='step-line done'; }
+    else if (i===n) { sn.className='step-n act'; sn.textContent=i; sl.className='step-lbl act'; }
+    else { sn.className='step-n'; sn.textContent=i; sl.className='step-lbl'; if(ln)ln.className='step-line'; }
+  }
+  if (n === 4) {
+    const fn = document.getElementById('af-fn')?.value||'';
+    const ln = document.getElementById('af-ln')?.value||'';
+    const cls = document.getElementById('af-cls')?.value||'—';
+    const dob = document.getElementById('af-dob')?.value||'—';
+    const gen = document.getElementById('af-gen')?.value||'—';
+    const rv = id => document.getElementById(id);
+    if(rv('rv-name')) rv('rv-name').textContent = (fn+' '+ln).trim()||'—';
+    if(rv('rv-cls'))  rv('rv-cls').textContent  = cls;
+    if(rv('rv-dob'))  rv('rv-dob').textContent  = dob;
+    if(rv('rv-gen'))  rv('rv-gen').textContent  = gen;
+  }
+  applyStep = n;
+}
+
+function fakeUpload(id, fname) {
+  const z = document.getElementById(id);
+  if (!z) return;
+  z.classList.add('done');
+  z.innerHTML = `<div style="font-size:20px;margin-bottom:4px">✓</div><div style="font-size:11.5px;color:var(--green);font-family:var(--mono)">${fname}</div>`;
+  toast('Uploaded to Supabase Storage', 'ok');
+}
+
+function submitApply() {
+  toast('Application submitted! You will hear back in 3–5 days.', 'ok');
+  ['uz1','uz2','uz3'].forEach(id => {
+    const z = document.getElementById(id);
+    if (!z) return;
+    z.classList.remove('done');
+    const icons = ['📄','🖼','📋'];
+    z.innerHTML = `<div style="font-size:20px;margin-bottom:6px">${icons[['uz1','uz2','uz3'].indexOf(id)]}</div><div style="font-size:12px;color:var(--ink3)">Click to upload</div>`;
+  });
+  applyGoStep(1);
+}
+
+// ADMIN MODAL
+function openAppModal(name, cls, parent, date, status) {
+  document.getElementById('amTitle').textContent = name;
+  document.getElementById('amSub').textContent = 'Application · ' + cls;
+  document.getElementById('am-class').textContent = cls;
+  document.getElementById('am-parent').textContent = parent;
+  document.getElementById('am-dob').textContent = 'Jan 12, 2015';
+  document.getElementById('am-date').textContent = date;
+  const ft = document.getElementById('amFt');
+  const ar = document.getElementById('amAdmRow');
+  if (status === 'approved') {
+    ft.innerHTML = `<span style="font-size:12px;color:var(--ink3);font-family:var(--mono)">SKT/2026/004 issued</span><button class="btn btn-secondary" onclick="closeModal('appModal')">Close</button>`;
+    ar.style.display = 'none';
+  } else if (status === 'rejected') {
+    ft.innerHTML = `<button class="btn btn-secondary" onclick="closeModal('appModal')">Close</button>`;
+    ar.style.display = 'none';
+  } else {
+    ft.innerHTML = `<button class="btn btn-danger" onclick="rejectApp()">Reject</button><button class="btn btn-success" onclick="approveApp()">Approve &amp; Issue Number</button>`;
+    ar.style.display = '';
+  }
+  openModal('appModal');
+}
+function approveApp() { closeModal('appModal'); toast('Approved · SKT/2026/004 issued', 'ok'); }
+function rejectApp()  { closeModal('appModal'); toast('Application rejected', 'err'); }
+
+// ── TEACHER CLASS DATA ──
+const CLASS_DB = {
+  'JSS 1': [{name:'Amara Okonkwo',adm:'SKT/2026/007'},{name:'Biodun Salami',adm:'SKT/2026/008'},{name:'Chiamaka Nze',adm:'SKT/2026/009'},{name:'David Obi',adm:'SKT/2026/010'},{name:'Esther Musa',adm:'SKT/2026/011'},{name:'Felix Udo',adm:'SKT/2026/012'}],
+  'JSS 2': [{name:'Ngozi Adeyemi',adm:'SKT/2026/002'},{name:'Hakeem Bello',adm:'SKT/2025/200'},{name:'Ifeoma Eze',adm:'SKT/2025/195'},{name:'Jide Afolabi',adm:'SKT/2025/190'},{name:'Kalu Ogbu',adm:'SKT/2025/185'},{name:'Lola Sule',adm:'SKT/2025/182'}],
+  'JSS 3': [{name:'Tunde Bakare',adm:'SKT/2025/283'},{name:'Chisom Nwoke',adm:'SKT/2025/080'},{name:'Dayo Okafor',adm:'SKT/2025/077'},{name:'Aisha Musa',adm:'SKT/2025/070'},{name:'Felix Ogbu',adm:'SKT/2025/065'},{name:'Grace Otu',adm:'SKT/2025/060'},{name:'Adaeze Nwosu',adm:'SKT/2025/142'}],
+  'SS 1':  [{name:'Emeka Nwosu',adm:'SKT/2026/001'},{name:'Ada Okafor',adm:'SKT/2025/180'},{name:'Chukwu Ben',adm:'SKT/2025/175'},{name:'Fatima Sule',adm:'SKT/2025/168'},{name:'Tunde Ojo',adm:'SKT/2025/160'},{name:'Ngozi Eke',adm:'SKT/2025/155'},{name:'Kemi Adeyemi',adm:'SKT/2025/148'},{name:'Wole Balogun',adm:'SKT/2025/140'}],
+  'SS 2':  [{name:'Amaka Obi',adm:'SKT/2025/120'},{name:'Ifeanyi Dike',adm:'SKT/2025/118'},{name:'Sade Lawal',adm:'SKT/2025/110'},{name:'Emeka Eze',adm:'SKT/2025/105'},{name:'Bola Afolabi',adm:'SKT/2025/098'},{name:'Yemi Coker',adm:'SKT/2025/095'}],
+  'SS 3':  [{name:'Adaeze Chukwu',adm:'SKT/2025/284'},{name:'Chukwudi Nwosu',adm:'SKT/2024/088'},{name:'Musa Ibrahim',adm:'SKT/2024/085'},{name:'Ngozi Eze',adm:'SKT/2024/080'},{name:'Seun Badmus',adm:'SKT/2024/075'},{name:'Tosin Adeleke',adm:'SKT/2024/070'}],
+  'SS1A':  [{name:'Emeka Nwosu',adm:'SKT/2026/001'},{name:'Ada Okafor',adm:'SKT/2025/180'},{name:'Chukwu Ben',adm:'SKT/2025/175'},{name:'Fatima Sule',adm:'SKT/2025/168'},{name:'Tunde Ojo',adm:'SKT/2025/160'},{name:'Ngozi Eke',adm:'SKT/2025/155'},{name:'Kemi Adeyemi',adm:'SKT/2025/148'},{name:'Wole Balogun',adm:'SKT/2025/140'}],
+  'SS2B':  [{name:'Amaka Obi',adm:'SKT/2025/120'},{name:'Ifeanyi Dike',adm:'SKT/2025/118'},{name:'Sade Lawal',adm:'SKT/2025/110'},{name:'Emeka Eze',adm:'SKT/2025/105'},{name:'Bola Afolabi',adm:'SKT/2025/098'},{name:'Yemi Coker',adm:'SKT/2025/095'}],
+  'JSS3C': [{name:'Tunde Bakare',adm:'SKT/2025/283'},{name:'Chisom Nwoke',adm:'SKT/2025/080'},{name:'Dayo Okafor',adm:'SKT/2025/077'},{name:'Aisha Musa',adm:'SKT/2025/070'},{name:'Felix Ogbu',adm:'SKT/2025/065'},{name:'Grace Otu',adm:'SKT/2025/060'},{name:'Adaeze Nwosu',adm:'SKT/2025/142'}],
+};
+let currentScoreClass = '';
+let currentAttClass = '';
+
+// ── SCORE SHEET (inline, not modal) ──
+function loadScoreClass() {
+  currentScoreClass = document.getElementById('scoreClass')?.value || '';
+}
+
+function quickLoadSheet(cls, subj) {
+  const clsEl = document.getElementById('scoreClass');
+  const subjEl = document.getElementById('scoreSubject');
+  if (clsEl) { clsEl.value = cls; currentScoreClass = cls; }
+  if (subjEl) subjEl.value = subj;
+  loadMarkSheet();
+}
+
+function loadMarkSheet() {
+  // Pre-fill from active class if available and no explicit selection
+  const clsEl = document.getElementById('scoreClass');
+  if (clsEl && !clsEl.value && activeTeacherClass) { clsEl.value = activeTeacherClass.id; }
+  const cls = clsEl?.value;
+  const subj = document.getElementById('scoreSubject')?.value || 'Mathematics';
+  const term = document.getElementById('scoreTerm')?.value || '3rd Term';
+  if (!cls) { toast('Please select a class first', 'err'); return; }
+  currentScoreClass = cls;
+  const students = CLASS_DB[cls] || [];
+  const wrap = document.getElementById('scoreSheetWrap');
+  const title = document.getElementById('scoreSheetTitle');
+  const tbody = document.getElementById('scoreSheetBody');
+  if (!wrap || !tbody) return;
+  const clsName = {SS1A:'SS 1A',SS2B:'SS 2B',JSS3C:'JSS 3C'}[cls] || cls;
+  if (title) title.textContent = clsName + ' · ' + subj + ' · ' + term;
+  tbody.innerHTML = students.map((st, i) => {
+    const ca = Math.floor(Math.random()*15)+20;
+    const ex = Math.floor(Math.random()*20)+30;
+    const tot = ca + ex;
+    return '<tr>' +
+      '<td style="font-family:var(--mono);color:var(--ink4);font-size:11px">' + (i+1) + '</td>' +
+      '<td><strong>' + st.name + '</strong></td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">' + st.adm + '</td>' +
+      '<td class="mark-cell"><input class="mark-input" type="number" value="' + ca + '" min="0" max="40" oninput="recalcRow(this)"></td>' +
+      '<td class="mark-cell"><input class="mark-input" type="number" value="' + ex + '" min="0" max="60" oninput="recalcRow(this)"></td>' +
+      '<td style="font-family:var(--mono);font-weight:500" class="row-tot">' + tot + '</td>' +
+      '<td style="font-family:var(--mono);color:var(--green)" class="row-grd">' + gradeOf(tot) + '</td>' +
+    '</tr>';
+  }).join('');
+  wrap.style.display = '';
+}
+
+function addStudentRow() {
+  const cls = currentScoreClass;
+  if (!cls) { toast('Load a class first', 'err'); return; }
+  const tbody = document.getElementById('scoreSheetBody');
+  if (!tbody) return;
+  const i = tbody.rows.length;
+  const row = document.createElement('tr');
+  row.className = 'add-student-row';
+  row.innerHTML =
+    '<td style="font-family:var(--mono);color:var(--ink4);font-size:11px">' + (i+1) + '</td>' +
+    '<td><input class="add-student-input" type="text" placeholder="Full name…" oninput="checkNewStudent(this)"></td>' +
+    '<td><input class="add-student-input" type="text" placeholder="Adm. No. (auto if new)" id="newAdm' + i + '" style="width:140px"></td>' +
+    '<td class="mark-cell"><input class="mark-input" type="number" value="0" min="0" max="40" oninput="recalcRow(this)"></td>' +
+    '<td class="mark-cell"><input class="mark-input" type="number" value="0" min="0" max="60" oninput="recalcRow(this)"></td>' +
+    '<td style="font-family:var(--mono);font-weight:500" class="row-tot">0</td>' +
+    '<td style="font-family:var(--mono)" class="row-grd">F</td>';
+  tbody.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function checkNewStudent(inp) {
+  const row = inp.closest('tr');
+  const admInp = row.querySelector('input[placeholder*="Adm"]');
+  const name = inp.value.trim();
+  const cls = currentScoreClass;
+  if (!cls || !name) return;
+  const existing = (CLASS_DB[cls] || []).find(s => s.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    if (admInp) admInp.value = existing.adm;
+    row.style.background = '';
+  } else {
+    if (admInp && !admInp.value) admInp.value = 'NEW — will be created';
+    row.style.background = 'var(--amber-l)';
+  }
+}
+
+function recalcRow(inp) {
+  const row = inp.closest('tr');
+  const inputs = row.querySelectorAll('.mark-input');
+  const tot = [...inputs].reduce((a,b) => a + Math.min(Number(b.value)||0, Number(b.max)||100), 0);
+  const totEl = row.querySelector('.row-tot');
+  const grdEl = row.querySelector('.row-grd');
+  if (totEl) totEl.textContent = tot;
+  if (grdEl) { grdEl.textContent = gradeOf(tot); grdEl.style.color = tot>=65?'var(--green)':tot>=45?'var(--amber)':'var(--red)'; }
+}
+
+function saveMarkSheet() {
+  const newRows = document.querySelectorAll('#scoreSheetBody .add-student-row');
+  let created = 0;
+  newRows.forEach(row => {
+    const nameInp = row.querySelector('input[type=text]');
+    const name = nameInp?.value?.trim();
+    if (name && name.length > 1) {
+      const cls = currentScoreClass;
+      if (!CLASS_DB[cls]) CLASS_DB[cls] = [];
+      const existing = CLASS_DB[cls].find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (!existing) {
+        const adm = 'SKT/2026/NEW' + (CLASS_DB[cls].length + 1);
+        CLASS_DB[cls].push({ name, adm });
+        created++;
+      }
+      row.classList.remove('add-student-row');
+      row.style.background = '';
+    }
+  });
+  const msg = created > 0 ? 'Scores saved · ' + created + ' new student(s) added to database' : 'Scores saved to SRMS';
+  toast(msg, 'ok');
+}
+
+// ── ATTENDANCE SHEET (inline) ──
+function loadAttSheet() {
+  const clsEl = document.getElementById('attClass');
+  if (clsEl && !clsEl.value && activeTeacherClass) { clsEl.value = activeTeacherClass.id; }
+  const cls = clsEl?.value;
+  const dateVal = document.getElementById('attDate')?.value || '2026-04-27';
+  if (!cls) { toast('Please select a class first', 'err'); return; }
+  currentAttClass = cls;
+  const students = CLASS_DB[cls] || [];
+  const wrap = document.getElementById('attSheetWrap');
+  const title = document.getElementById('attSheetTitle');
+  const tbody = document.getElementById('attSheetBody');
+  if (!wrap || !tbody) return;
+  const clsName = {SS1A:'SS 1A',SS2B:'SS 2B',JSS3C:'JSS 3C'}[cls] || cls;
+  const dateLabel = new Date(dateVal).toLocaleDateString('en-NG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  if (title) title.textContent = clsName + ' · ' + dateLabel;
+  tbody.innerHTML = students.map((st, i) =>
+    '<tr>' +
+      '<td style="font-family:var(--mono);color:var(--ink4);font-size:11px">' + (i+1) + '</td>' +
+      '<td><strong>' + st.name + '</strong></td>' +
+      '<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">' + st.adm + '</td>' +
+      '<td><select class="att-select" style="border:1.5px solid var(--border2);border-radius:6px;padding:5px 9px;font-size:12px;font-family:var(--mono);outline:none" onchange="styleAttRow(this)">' +
+        '<option value="P">✓ Present</option>' +
+        '<option value="A">✗ Absent</option>' +
+        '<option value="L">⏱ Late</option>' +
+      '</select></td>' +
+      '<td><input type="text" placeholder="Optional note…" style="border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-size:12px;width:150px;outline:none"></td>' +
+    '</tr>'
+  ).join('');
+  wrap.style.display = '';
+}
+
+function addAttStudentRow() {
+  const cls = currentAttClass;
+  if (!cls) { toast('Load a class first', 'err'); return; }
+  const tbody = document.getElementById('attSheetBody');
+  if (!tbody) return;
+  const i = tbody.rows.length;
+  const row = document.createElement('tr');
+  row.className = 'add-student-row';
+  row.innerHTML =
+    '<td style="font-family:var(--mono);color:var(--ink4);font-size:11px">' + (i+1) + '</td>' +
+    '<td><input class="add-student-input" type="text" placeholder="Full name…" oninput="checkNewStudent(this)" style="width:180px"></td>' +
+    '<td><input class="add-student-input" type="text" placeholder="Adm. No." style="width:130px"></td>' +
+    '<td><select class="att-select" style="border:1.5px solid var(--green);border-radius:6px;padding:5px 9px;font-size:12px;font-family:var(--mono);outline:none" onchange="styleAttRow(this)">' +
+      '<option value="P">✓ Present</option><option value="A">✗ Absent</option><option value="L">⏱ Late</option>' +
+    '</select></td>' +
+    '<td><input type="text" placeholder="Optional note…" style="border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-size:12px;width:150px;outline:none"></td>';
+  tbody.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function markAllPresent() {
+  document.querySelectorAll('#attSheetBody .att-select').forEach(sel => { sel.value = 'P'; styleAttRow(sel); });
+}
+
+function styleAttRow(sel) {
+  const c = sel.value === 'P' ? 'var(--green)' : sel.value === 'A' ? 'var(--red)' : 'var(--amber)';
+  sel.style.borderColor = c; sel.style.color = c;
+}
+
+function saveAttSheet() {
+  const newRows = document.querySelectorAll('#attSheetBody .add-student-row');
+  let created = 0;
+  newRows.forEach(row => {
+    const inputs = row.querySelectorAll('input[type=text]');
+    const name = inputs[0]?.value?.trim();
+    if (name && name.length > 1) {
+      const cls = currentAttClass;
+      if (!CLASS_DB[cls]) CLASS_DB[cls] = [];
+      if (!CLASS_DB[cls].find(s => s.name.toLowerCase() === name.toLowerCase())) {
+        CLASS_DB[cls].push({ name, adm: 'SKT/2026/NEW' + (CLASS_DB[cls].length + 1) });
+        created++;
+      }
+      row.classList.remove('add-student-row');
+      row.style.background = '';
+    }
+  });
+  const msg = created > 0 ? 'Attendance saved · ' + created + ' new student(s) added' : 'Attendance saved for today';
+  toast(msg, 'ok');
+}
+
+function loadAttClass() { currentAttClass = document.getElementById('attClass')?.value || ''; }
+
+// legacy modal stubs (keep modals in HTML working if called)
+function openMarkModal() { toast('Use the score sheet above — select class and subject first', ''); }
+function openAttModal()  { toast('Use the attendance sheet above — select class first', ''); }
+function saveMarks() {}
+function saveAtt()   {}
+
+// UTILS
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function filterRows(btn, status, rowClass) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.' + rowClass).forEach(r => {
+    r.style.display = (status === 'all' || r.dataset.status === status) ? '' : 'none';
+  });
+}
+function searchRows(q, rowClass) {
+  const lq = q.toLowerCase();
+  document.querySelectorAll('.' + rowClass).forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(lq) ? '' : 'none';
+  });
+}
+
+function updateAdmPrev() {
+  const fmt = document.getElementById('admFmt')?.value || 'SKT/{YEAR}/{SEQ}';
+  const pad = parseInt(document.getElementById('seqPad')?.value || '3');
+  const yr = new Date().getFullYear();
+  const p = (n) => String(n).padStart(pad, '0');
+  const render = (n, c) => fmt.replace('{YEAR}', yr).replace('{SEQ}', p(n)).replace('{CLASS}', c||'SS1');
+  const prev = document.getElementById('admPrev');
+  const next = document.getElementById('admNext');
+  if (prev) prev.textContent = render(3);
+  if (next) next.textContent = render(4);
+}
+
+function saveConfig() {
+  document.getElementById('lockBanner')?.style && (document.getElementById('lockBanner').style.display = 'flex');
+  toast('Configuration saved', 'ok');
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' ' + type : '');
+  setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── EDUTRACK REDIRECT ──
+function openEduTrack(section) {
+  var msgs = {
+    pay: 'Redirecting to EduTrack payment portal…',
+    receipt: 'Opening payment receipt in EduTrack…',
+    receipts: 'Opening all receipts in EduTrack…',
+  };
+  toast(msgs[section] || 'Opening EduTrack…', 'ok');
+}
+
+// ── REPORT CARD PDF GENERATOR ──
+function downloadReportCard(studentName, termLabel) {
+  var w = WARDS.find(function(x){ return x.name === studentName; }) || activeWard;
+  if (!w) { toast('No student data found', 'err'); return; }
+  _generateReportCardBlob(w, termLabel);
+}
+
+function _generateReportCardBlob(w, termLabel) {
+  function grOf(s){return s>=75?'A':s>=65?'B':s>=55?'C':s>=45?'D':'F';}
+  function rmk(s){return s>=75?'Excellent':s>=65?'Good':s>=55?'Average':s>=45?'Pass':'Fail';}
+  function grColor(s){return s>=75?'#0c6e4e':s>=65?'#185fa5':s>=55?'#9a4a00':s>=45?'#c49a2a':'#b92b27';}
+  function grBg(s){return s>=75?'#e0f4ec':s>=65?'#e8eeff':s>=55?'#fef0d8':s>=45?'#fdf5e0':'#fdecea';}
+  var passed = w.subjects.filter(function(s){return s.s>=45;}).length;
+  var failed  = w.subjects.length - passed;
+
+  var subjRows = w.subjects.map(function(subj, i) {
+    var ca   = (subj.ca   != null) ? subj.ca   : Math.round(subj.s * 0.4);
+    var exam = (subj.exam != null) ? subj.exam : Math.round(subj.s * 0.6);
+    var tot  = subj.s;
+    var g    = grOf(tot);
+    var pct  = Math.min(tot, 100);
+    return '<tr style="'+(i%2===1?'background:#fafaf8':'')+';">'
+      +'<td class="td-n">'+(i+1)+'</td>'
+      +'<td class="td-sub">'+subj.n+'</td>'
+      +'<td class="td-ca">'+ca+'<span class="td-max">/40</span></td>'
+      +'<td class="td-ca">'+exam+'<span class="td-max">/60</span></td>'
+      +'<td class="td-tot"><div class="bar-wrap"><div class="bar-fill" style="width:'+pct+'%;background:'+grColor(tot)+'"></div></div><span class="score-n">'+tot+'</span></td>'
+      +'<td class="td-grade" style="color:'+grColor(tot)+';background:'+grBg(tot)+'">'+g+'</td>'
+      +'<td class="td-rmk" style="color:'+grColor(tot)+'">'+rmk(tot)+'</td>'
+      +'</tr>';
+  }).join('');
+
+  var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+    +'<title>Report Card \u2014 '+w.name+'</title>'
+    +'<style>'
+    +'*{margin:0;padding:0;box-sizing:border-box}'
+    +'body{font-family:"Segoe UI",Arial,sans-serif;background:#f0ede6;color:#0d0f14;font-size:13px;padding:24px;min-height:100vh}'
+    +'@media print{body{background:#fff;padding:0}.no-print{display:none}@page{margin:10mm}}'
+    +'.page{max-width:760px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.15)}'
+
+    /* ── header ── */
+    +'  .header{background:linear-gradient(135deg,#0d0f14 0%,#1a2540 55%,#1a4fff 100%);padding:28px 32px 24px;position:relative;overflow:hidden}'
+    +'  .header::before{content:"";position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.03)}'
+    +'  .header::after{content:"";position:absolute;bottom:-70px;right:70px;width:260px;height:260px;border-radius:50%;background:rgba(26,79,255,.10)}'
+    +'  .hd-inner{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between}'
+    +'  .school-name{font-size:21px;font-weight:700;color:#fff;letter-spacing:.3px}'
+    +'  .school-addr{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:4px;line-height:1.7}'
+    +'  .rc-seal{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.06);flex-shrink:0}'
+    +'  .rc-seal-txt{font-size:7px;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5);text-align:center;line-height:1.4}'
+    +'  .rc-badge-row{display:flex;align-items:center;gap:10px;margin-top:16px;position:relative;z-index:1}'
+    +'  .rc-badge{display:inline-block;padding:4px 14px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:10px;font-weight:600;color:rgba(255,255,255,.85);letter-spacing:1.2px;text-transform:uppercase}'
+    +'  .rc-term{font-size:11px;color:rgba(255,255,255,.38)}'
+
+    /* ── info band ── */
+    +'  .info-band{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #eee}'
+    +'  .info-cell{padding:13px 20px;border-right:1px solid #eee}'
+    +'  .info-cell:last-child{border-right:none}'
+    +'  .info-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#aaa;margin-bottom:3px}'
+    +'  .info-val{font-size:13px;font-weight:600}'
+    +'  .mono{font-family:monospace}'
+
+    /* ── KPI row ── */
+    +'  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);background:#f8f7f4;border-bottom:2px solid #eee}'
+    +'  .kpi{padding:15px 20px;text-align:center;border-right:1px solid #eee}'
+    +'  .kpi:last-child{border-right:none}'
+    +'  .kpi-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#aaa}'
+    +'  .kpi-val{font-size:26px;font-weight:300;color:#0d0f14;line-height:1.1;margin:4px 0 1px}'
+    +'  .kpi-sub{font-size:10px;color:#bbb}'
+    +'  .kpi.green .kpi-val{color:#0c6e4e}.kpi.blue .kpi-val{color:#1a4fff}.kpi.red .kpi-val{color:#b92b27}.kpi.amber .kpi-val{color:#9a4a00}'
+
+    /* ── score legend ── */
+    +'  .score-legend{display:flex;gap:0;border-bottom:1px solid #eee;background:#fff}'
+    +'  .legend-item{flex:1;padding:7px 0;text-align:center;font-size:10px;border-right:1px solid #eee}'
+    +'  .legend-item:last-child{border-right:none}'
+    +'  .lg-grade{font-weight:700;font-size:12px}'
+
+    /* ── table ── */
+    +'  .table-hd{padding:12px 20px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#888;border-bottom:1px solid #eee;background:#fafaf8;display:flex;align-items:center;justify-content:space-between}'
+    +'  .table-hd-note{font-size:10px;font-weight:400;color:#bbb;letter-spacing:0;text-transform:none}'
+    +'  table{width:100%;border-collapse:collapse}'
+    +'  th{padding:9px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#aaa;text-align:left;border-bottom:1px solid #eee;background:#fafaf8;white-space:nowrap}'
+    +'  th.right{text-align:right}'
+    +'  td{border-bottom:1px solid #f0ede6;vertical-align:middle}'
+    +'  tr:last-child td{border-bottom:none}'
+    +'  .td-n{padding:10px 12px;font-size:11px;color:#ccc;font-family:monospace;width:28px}'
+    +'  .td-sub{padding:10px 14px;font-weight:500;color:#0d0f14;min-width:150px}'
+    +'  .td-ca{padding:10px 12px;font-family:monospace;font-size:12.5px;font-weight:500;color:#333;text-align:right;white-space:nowrap;width:68px}'
+    +'  .td-max{font-size:9.5px;color:#bbb;margin-left:1px}'
+    +'  .td-tot{padding:10px 14px;width:150px}'
+    +'  .bar-wrap{background:#f0ede6;border-radius:4px;height:4px;margin-bottom:3px}'
+    +'  .bar-fill{height:4px;border-radius:4px}'
+    +'  .score-n{font-family:monospace;font-size:12px;font-weight:600;color:#333}'
+    +'  .td-grade{padding:6px 10px;font-weight:700;font-size:13px;text-align:center;border-radius:6px;width:36px}'
+    +'  .td-rmk{padding:10px 12px;font-size:11px;font-weight:500}'
+
+    /* ── summary row ── */
+    +'  .sum-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#f8f7f4;border-top:2px solid #eee;border-bottom:1px solid #eee}'
+    +'  .sum-stat{text-align:center}'
+    +'  .sum-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:#aaa}'
+    +'  .sum-val{font-size:15px;font-weight:600;margin-top:2px}'
+
+    /* ── signatures & footer ── */
+    +'  .sigs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding:20px 28px;border-top:1px solid #eee;background:#fafaf8}'
+    +'  .sig-block{text-align:center}'
+    +'  .sig-line{border-top:1.5px solid #0d0f14;padding-top:6px;margin-top:30px;font-size:10px;color:#999}'
+    +'  .print-footer{text-align:center;padding:10px 20px;font-size:10px;color:#ccc;border-top:1px solid #f0ede6}'
+    +'  .print-btn{display:block;margin:16px auto 0;padding:10px 28px;background:#0d0f14;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}'
+    +'  .print-btn:hover{background:#1a4fff}'
+    +'</style></head><body>'
+
+    +'<div class="page">'
+
+    /* header */
+    +'<div class="header">'
+    +'  <div class="hd-inner">'
+    +'    <div>'
+    +'      <div class="school-name">Greenfield Academy</div>'
+    +'      <div class="school-addr">12 Education Road, Port Harcourt, Rivers State<br>Tel: +234 803 000 0001 &nbsp;&middot;&nbsp; admin@greenfield.edu.ng</div>'
+    +'    </div>'
+    +'    <div class="rc-seal"><div class="rc-seal-txt">Official<br>Report</div></div>'
+    +'  </div>'
+    +'  <div class="rc-badge-row">'
+    +'    <div class="rc-badge">Student Report Card</div>'
+    +'    <div class="rc-term">'+termLabel+' &nbsp;&middot;&nbsp; Academic Session 2025/2026</div>'
+    +'  </div>'
+    +'</div>'
+
+    /* info band */
+    +'<div class="info-band">'
+    +'  <div class="info-cell"><div class="info-lbl">Student Name</div><div class="info-val">'+w.name+'</div></div>'
+    +'  <div class="info-cell"><div class="info-lbl">Admission No.</div><div class="info-val mono">'+w.adm+'</div></div>'
+    +'  <div class="info-cell"><div class="info-lbl">Class</div><div class="info-val">'+w.cls+'</div></div>'
+    +'</div>'
+
+    /* KPI row */
+    +'<div class="kpi-row">'
+    +'  <div class="kpi blue"><div class="kpi-lbl">Average Score</div><div class="kpi-val">'+w.avg+'</div><div class="kpi-sub">out of 100</div></div>'
+    +'  <div class="kpi"><div class="kpi-lbl">Class Position</div><div class="kpi-val">'+w.pos+'</div><div class="kpi-sub">of '+w.posOf+' students</div></div>'
+    +'  <div class="kpi green"><div class="kpi-lbl">Subjects Passed</div><div class="kpi-val">'+passed+'</div><div class="kpi-sub">of '+w.subjects.length+'</div></div>'
+    +'  <div class="kpi '+(failed>0?'amber':'green')+'"><div class="kpi-lbl">Attendance</div><div class="kpi-val">'+w.att.pct+'%</div><div class="kpi-sub">'+w.att.present+' days present</div></div>'
+    +'</div>'
+
+    /* grade legend */
+    +'<div class="score-legend">'
+    +'  <div class="legend-item"><div class="lg-grade" style="color:#0c6e4e">A</div><div>75 \u2013 100</div><div style="color:#aaa">Excellent</div></div>'
+    +'  <div class="legend-item"><div class="lg-grade" style="color:#185fa5">B</div><div>65 \u2013 74</div><div style="color:#aaa">Good</div></div>'
+    +'  <div class="legend-item"><div class="lg-grade" style="color:#9a4a00">C</div><div>55 \u2013 64</div><div style="color:#aaa">Average</div></div>'
+    +'  <div class="legend-item"><div class="lg-grade" style="color:#c49a2a">D</div><div>45 \u2013 54</div><div style="color:#aaa">Pass</div></div>'
+    +'  <div class="legend-item"><div class="lg-grade" style="color:#b92b27">F</div><div>0 \u2013 44</div><div style="color:#aaa">Fail</div></div>'
+    +'  <div class="legend-item" style="background:#f8f7f4"><div style="font-size:9px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.08em">CA</div><div>Max 40 marks</div></div>'
+    +'  <div class="legend-item" style="background:#f8f7f4"><div style="font-size:9px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.08em">Exam</div><div>Max 60 marks</div></div>'
+    +'</div>'
+
+    /* subject table */
+    +'<div class="table-hd"><span>Subject Scores</span><span class="table-hd-note">CA (40) + Exam (60) = Total (100)</span></div>'
+    +'<table>'
+    +'  <thead><tr>'
+    +'    <th>#</th><th>Subject</th>'
+    +'    <th class="right">CA<br><span style="font-weight:400;color:#ccc">/40</span></th>'
+    +'    <th class="right">Exam<br><span style="font-weight:400;color:#ccc">/60</span></th>'
+    +'    <th>Total / 100</th>'
+    +'    <th style="text-align:center">Grade</th>'
+    +'    <th>Remark</th>'
+    +'  </tr></thead>'
+    +'  <tbody>'+subjRows+'</tbody>'
+    +'</table>'
+
+    /* summary row */
+    +'<div class="sum-row">'
+    +'  <div class="sum-stat"><div class="sum-lbl">Total CA Marks</div><div class="sum-val" style="color:#1a4fff">'+w.subjects.reduce(function(a,s){return a+((s.ca!=null)?s.ca:Math.round(s.s*0.4));},0)+'</div></div>'
+    +'  <div class="sum-stat"><div class="sum-lbl">Total Exam Marks</div><div class="sum-val" style="color:#1a4fff">'+w.subjects.reduce(function(a,s){return a+((s.exam!=null)?s.exam:Math.round(s.s*0.6));},0)+'</div></div>'
+    +'  <div class="sum-stat"><div class="sum-lbl">Grand Total</div><div class="sum-val">'+w.subjects.reduce(function(a,s){return a+s.s;},0)+'</div></div>'
+    +'  <div class="sum-stat"><div class="sum-lbl">Average</div><div class="sum-val" style="color:#0c6e4e">'+w.avg+'%</div></div>'
+    +'  <div class="sum-stat"><div class="sum-lbl">Position</div><div class="sum-val">'+w.pos+' / '+w.posOf+'</div></div>'
+    +'  <div class="sum-stat"><div class="sum-lbl">Subjects Passed</div><div class="sum-val" style="color:'+(failed>0?'#b92b27':'#0c6e4e')+'">'+passed+' / '+w.subjects.length+'</div></div>'
+    +'</div>'
+
+    /* signatures */
+    +'<div class="sigs">'
+    +'  <div class="sig-block"><div class="sig-line">Class Teacher</div></div>'
+    +'  <div class="sig-block"><div class="sig-line">Head Teacher / VP</div></div>'
+    +'  <div class="sig-block"><div class="sig-line">Principal</div></div>'
+    +'</div>'
+
+    +'<div class="print-footer">Generated by Schoolkit \u00b7 SRMS Module \u00b7 '+new Date().toLocaleDateString('en-NG',{day:'numeric',month:'long',year:'numeric'})+'</div>'
+    +'</div>'
+
+    +'<div class="no-print" style="text-align:center;margin-top:16px;padding-bottom:24px">'
+    +'<button class="print-btn" onclick="window.print()">&#128424; Print / Save as PDF</button>'
+    +'</div>'
+    +'</body></html>';
+
+  try {
+    var blob = new Blob([html], {type:'text/html'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+    toast('Report card opened \u2014 use Print / Save as PDF', 'ok');
+  } catch(e) {
+    toast('Could not open report card: ' + e.message, 'err');
+  }
+}
+
+// ── TEACHER REPORT CARD PAGE ──
+PAGES['t-reportcards'] = function() {
+  var ac = activeTeacherClass;
+  var clsStudents = ac
+    ? ALL_STUDENTS.filter(function(s){ return s.cls === ({SS1A:'SS 1',SS2B:'SS 2',JSS3C:'JSS 3'}[ac.id]); })
+    : ALL_STUDENTS.filter(function(s){ return ['SS 1','SS 2','JSS 3'].includes(s.cls); });
+  var MOCK_SCORES = {
+    'SKT/2026/001': {pos:8,posOf:32,avg:74.2,att:{pct:85,present:51,absent:7,late:2},subjects:[{n:'Mathematics',s:82},{n:'English Language',s:76},{n:'Physics',s:71},{n:'Chemistry',s:68},{n:'Biology',s:79},{n:'Economics',s:85},{n:'Government',s:74},{n:'Literature',s:66}]},
+    'SKT/2025/142': {pos:3,posOf:28,avg:81.6,att:{pct:92,present:55,absent:4,late:1},subjects:[{n:'Mathematics',s:88},{n:'English Language',s:82},{n:'Basic Science',s:79},{n:'Social Studies',s:85},{n:'CRK',s:90},{n:'French',s:74}]},
+    'SKT/2024/088': {pos:14,posOf:30,avg:62.1,att:{pct:78,present:47,absent:11,late:2},subjects:[{n:'Mathematics',s:58},{n:'English Language',s:65},{n:'Physics',s:60},{n:'Chemistry',s:55},{n:'Biology',s:63},{n:'Economics',s:72}]},
+  };
+  function grOf(s){return s>=75?'A':s>=65?'B':s>=55?'C':s>=45?'D':'F';}
+  var rows = clsStudents.map(function(s,i){
+    var d = MOCK_SCORES[s.adm] || {pos:i+5,posOf:32,avg:68,att:{pct:84,present:50,absent:9,late:1},subjects:[{n:'Mathematics',s:70},{n:'English Language',s:65}]};
+    var g = grOf(d.avg);
+    return '<tr>'
+      +'<td style="font-family:var(--mono);font-size:11px;color:var(--ink4)">'+(i+1)+'</td>'
+      +'<td style="font-family:var(--mono);font-size:11px;color:var(--blue)">'+s.adm+'</td>'
+      +'<td><strong>'+s.name+'</strong></td>'
+      +'<td>'+s.cls+'</td>'
+      +'<td style="font-family:var(--mono)">'+d.avg+'</td>'
+      +'<td style="font-family:var(--mono);font-weight:700;color:'+(d.avg>=65?'var(--green)':d.avg>=50?'var(--amber)':'var(--red)')+'">'+g+'</td>'
+      +'<td style="font-family:var(--mono)">'+d.pos+'/'+d.posOf+'</td>'
+      +'<td><button class="btn btn-xs btn-primary gold" onclick="teacherGenReport(\''+s.name+'\',\''+s.adm+'\')">↓ PDF</button></td>'
+      +'</tr>';
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink3);padding:24px">No students found for this class</td></tr>';
+  return '<div class="section-hd"><div><div class="section-title">Report Cards</div><div class="section-sub">'+(ac?ac.label+' · '+clsStudents.length+' students':'All my classes')+' &nbsp;·&nbsp; 3rd Term 2025/2026</div></div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn btn-secondary" onclick="toast(\'Bulk generation coming soon…\')">⬇ Download All</button>'
+    +'</div></div>'
+    + classBanner()
+    +'<div class="notice info" style="margin-bottom:16px">Click <strong>↓ PDF</strong> on any student to generate their fancy printable report card. Scores shown are from SRMS for this term.</div>'
+    +'<div class="card" style="padding:0;overflow:hidden"><div class="table-wrap"><table>'
+    +'<thead><tr><th>#</th><th>Adm. No.</th><th>Student Name</th><th>Class</th><th>Avg</th><th>Grade</th><th>Position</th><th>Report</th></tr></thead>'
+    +'<tbody>'+rows+'</tbody></table></div></div>';
+};
+
+function teacherGenReport(name, adm) {
+  var w = WARDS.find(function(x){ return x.name === name; });
+  if (!w) {
+    var fakeW = {name:name,adm:adm,cls:activeTeacherClass?activeTeacherClass.label:'SS 1',pos:8,posOf:32,avg:71.4,att:{pct:86,present:52,absent:8,late:2},subjects:[{n:'Mathematics',s:75},{n:'English Language',s:70},{n:'Physics',s:68},{n:'Chemistry',s:65},{n:'Biology',s:72}]};
+    _generateReportCardBlob(fakeW, '3rd Term Report · 2025/2026');
+  } else {
+    _generateReportCardBlob(w, '3rd Term Report · 2025/2026');
+  }
+}
+
+
+// ── ADD STUDENT MODAL ──
+function openAddStudentModal() { openModal('addStudentModal'); }
+function saveNewStudent() {
+  var name   = document.getElementById('ns-name')?.value?.trim();
+  var cls    = document.getElementById('ns-class')?.value;
+  var gender = document.getElementById('ns-gender')?.value;
+  var parent = document.getElementById('ns-parent')?.value?.trim();
+  var phone  = document.getElementById('ns-phone')?.value?.trim();
+  if (!name || !cls || !gender) { toast('Please fill required fields', 'err'); return; }
+  var seq = String(ALL_STUDENTS.length + 1).padStart(3,'0');
+  var adm = 'SKT/2026/' + seq;
+  ALL_STUDENTS.push({ adm, name, cls, gender, parent: parent||'—', phone: phone||'—', enrolled: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}), fee:'Cleared', teacher:'TBC' });
+  if (CLASS_DB[cls]) CLASS_DB[cls].push({ name, adm });
+  closeModal('addStudentModal');
+  showPage('a-students');
+  toast('Student added: ' + name + ' · ' + adm, 'ok');
+}
+function removeStudent(idx) {
+  if (!confirm('Remove ' + ALL_STUDENTS[idx]?.name + '? This cannot be undone.')) return;
+  var name = ALL_STUDENTS[idx].name;
+  ALL_STUDENTS.splice(idx, 1);
+  showPage('a-students');
+  toast('Student removed: ' + name, 'err');
+}
+
+// ── ADD TEACHER MODAL ──
+function openAddTeacherModal() { openModal('addTeacherModal'); }
+function saveNewTeacher() {
+  var name    = document.getElementById('nt-name')?.value?.trim();
+  var email   = document.getElementById('nt-email')?.value?.trim();
+  var phone   = document.getElementById('nt-phone')?.value?.trim();
+  var subject = document.getElementById('nt-subject')?.value?.trim();
+  var cls     = document.getElementById('nt-class')?.value?.trim();
+  var pass    = document.getElementById('nt-pass')?.value?.trim();
+  if (!name || !email || !pass) { toast('Name, email and password are required', 'err'); return; }
+  ALL_TEACHERS.push({ name, email, phone: phone||'—', classes: cls?cls.split(',').map(s=>s.trim()):[], subjects: subject?subject.split(',').map(s=>s.trim()):[], status:'active', joined: new Date().toLocaleDateString('en-GB',{month:'short',year:'numeric'}), password: pass });
+  closeModal('addTeacherModal');
+  showPage('a-teachers');
+  toast('Teacher added: ' + name + ' · Password set', 'ok');
+}
+function removeTeacher(idx) {
+  if (!confirm('Remove ' + ALL_TEACHERS[idx]?.name + '? This cannot be undone.')) return;
+  var name = ALL_TEACHERS[idx].name;
+  ALL_TEACHERS.splice(idx, 1);
+  showPage('a-teachers');
+  toast('Teacher removed: ' + name, 'err');
+}
+
+// ── SET PASSWORD MODAL ──
+function openSetPasswordModal(idx) {
+  document.getElementById('sp-teacher-name').textContent = ALL_TEACHERS[idx]?.name || '';
+  document.getElementById('sp-teacher-idx').value = idx;
+  document.getElementById('sp-pass').value = '';
+  document.getElementById('sp-pass2').value = '';
+  openModal('setPassModal');
+}
+function saveTeacherPassword() {
+  var idx   = parseInt(document.getElementById('sp-teacher-idx')?.value);
+  var pass  = document.getElementById('sp-pass')?.value?.trim();
+  var pass2 = document.getElementById('sp-pass2')?.value?.trim();
+  if (!pass || pass.length < 6) { toast('Password must be at least 6 characters', 'err'); return; }
+  if (pass !== pass2) { toast('Passwords do not match', 'err'); return; }
+  ALL_TEACHERS[idx].password = pass;
+  closeModal('setPassModal');
+  toast('Password set for ' + ALL_TEACHERS[idx].name, 'ok');
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.role-card[data-role]').forEach(card => {
+    card.addEventListener('click', () => selectRole(card.dataset.role));
+  });
+  selectRole('admin');
+});
+</script>
+</body>
+</html>

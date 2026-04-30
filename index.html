@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolKit — Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F6F4EF;
+    color: #1A1A18;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+  }
+
+  .logo-mark {
+    width: 52px;
+    height: 52px;
+    background: #0C447C;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+  }
+
+  .logo-mark svg { width: 26px; height: 26px; }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    text-align: center;
+    color: #1A1A18;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #5F5E5A;
+    margin-top: 8px;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── grid: 2 cols, max 640px ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  /* portal card spans full width */
+  .card-portal { grid-column: 1 / -1; }
+
+  .card {
+    background: white;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 16px;
+    padding: 1.6rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: box-shadow 0.15s, transform 0.1s, border-color 0.15s;
+  }
+
+  .card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+    border-color: rgba(0,0,0,0.18);
+  }
+
+  .card:active { transform: scale(0.98); box-shadow: none; }
+
+  .card-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-icon svg { width: 22px; height: 22px; }
+
+  .card-tool-name {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #1A1A18;
+    line-height: 1.1;
+  }
+
+  .card-full-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #888780;
+    margin-top: 2px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: #5F5E5A;
+    line-height: 1.55;
+    flex: 1;
+  }
+
+  .card-cta {
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .card-cta span {
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+
+  .card:hover .card-cta span { transform: translateX(4px); }
+
+  /* ── portal card internals ── */
+  .portal-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .portal-body { flex: 1; }
+
+  .portal-divider {
+    border: none;
+    border-top: 0.5px solid rgba(0,0,0,0.08);
+    margin: 6px 0 2px;
+  }
+
+  .portal-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .portal-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    background: #F6F4EF;
+    border: 0.5px solid rgba(0,0,0,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.12s, border-color 0.12s, transform 0.1s;
+  }
+
+  .portal-link:hover {
+    background: #EEEDFE;
+    border-color: rgba(83,74,183,0.25);
+    transform: translateY(-1px);
+  }
+
+  .portal-link:active { transform: scale(0.98); }
+
+  .portal-link-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .portal-link-icon svg { width: 15px; height: 15px; }
+
+  .portal-link-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #1A1A18;
+  }
+
+  .portal-link-arrow {
+    font-size: 11px;
+    color: #888780;
+    transition: transform 0.12s;
+    display: inline-block;
+  }
+
+  .portal-link:hover .portal-link-arrow { transform: translateX(3px); }
+
+  .footer {
+    margin-top: 2.5rem;
+    font-size: 12px;
+    color: #888780;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; max-width: 360px; }
+    .portal-links { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="logo-mark">
+    <svg viewBox="0 0 26 26" fill="none">
+      <path d="M13 2L4 7V12C4 17.3 7.9 22 13 23C18.1 22 22 17.3 22 12V7L13 2Z" fill="white" fill-opacity="0.92"/>
+      <path d="M9 13L11.5 15.5L17 10" stroke="#0C447C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <h1>SchoolKit Tools</h1>
+  <p class="subtitle">Choose a tool to get started</p>
+
+  <div class="grid">
+
+    <!-- Edutrack -->
+    <a class="card" href="edutrack-ng/">
+      <div class="card-icon" style="background:#E6F1FB;">
+        <svg viewBox="0 0 22 22" fill="none">
+          <rect x="3" y="4" width="16" height="14" rx="2" stroke="#185FA5" stroke-width="1.6"/>
+          <path d="M7 9h8M7 12.5h5" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="15.5" cy="13.5" r="2.8" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.4"/>
+          <path d="M14.6 13.5l.6.6 1.2-1.2" stroke="#185FA5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-tool-name">Edutrack</div>
+        <div class="card-full-name">Fee payment system</div>
+      </div>
+      <div class="card-desc">Process and track school fee payments, invoices, and payment history.</div>
+      <div class="card-cta" style="color:#185FA5;">Open Edutrack <span>→</span></div>
+    </a>
+
+    <!-- COMM -->
+    <a class="card" href="commo.html">
+      <div class="card-icon" style="background:#EAF3DE;">
+        <svg viewBox="0 0 22 22" fill="none">
+          <path d="M4 5h14a1 1 0 011 1v8a1 1 0 01-1 1H8l-4 3V6a1 1 0 011-1z" stroke="#3B6D11" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 9.5h6M8 12h4" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-tool-name">COMM</div>
+        <div class="card-full-name">Communication portal</div>
+      </div>
+      <div class="card-desc">Send announcements, messages, and updates to staff, students, and parents.</div>
+      <div class="card-cta" style="color:#3B6D11;">Open COMM <span>→</span></div>
+    </a>
+
+    <!-- Result Checker -->
+    <a class="card" href="result.html">
+      <div class="card-icon" style="background:#EEEDFE;">
+        <svg viewBox="0 0 22 22" fill="none">
+          <rect x="4" y="3" width="14" height="16" rx="2" stroke="#534AB7" stroke-width="1.6"/>
+          <path d="M8 8h6M8 11h6M8 14h3" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="15" cy="15" r="3" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.4"/>
+          <path d="M14.1 15l.6.7 1.3-1.4" stroke="#534AB7" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-tool-name">Result Checker</div>
+        <div class="card-full-name">Result management system</div>
+      </div>
+      <div class="card-desc">View, manage, and publish student academic results and grade reports.</div>
+      <div class="card-cta" style="color:#534AB7;">Open Result Checker <span>→</span></div>
+    </a>
+
+    <!-- INVITI -->
+    <a class="card" href="inviti.html">
+      <div class="card-icon" style="background:#FAECE7;">
+        <svg viewBox="0 0 22 22" fill="none">
+          <path d="M4 8h14v10a1 1 0 01-1 1H5a1 1 0 01-1-1V8z" stroke="#993C1D" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M2 8h18" stroke="#993C1D" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M8 8V6a1 1 0 011-1h4a1 1 0 011 1v2" stroke="#993C1D" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M9 13h4M11 11v4" stroke="#993C1D" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="card-tool-name">INVITI</div>
+        <div class="card-full-name">School inventory management</div>
+      </div>
+      <div class="card-desc">Track and manage school assets, supplies, equipment, and stock levels.</div>
+      <div class="card-cta" style="color:#993C1D;">Open INVITI <span>→</span></div>
+    </a>
+
+    <!-- Portals — full width -->
+    <div class="card card-portal" style="cursor:default;">
+      <div class="portal-top">
+        <div class="card-icon" style="background:#FAEEDA; flex-shrink:0;">
+          <svg viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#854F0B" stroke-width="1.5"/>
+            <rect x="12" y="3" width="7" height="7" rx="1.5" stroke="#854F0B" stroke-width="1.5"/>
+            <rect x="3" y="12" width="7" height="7" rx="1.5" stroke="#854F0B" stroke-width="1.5"/>
+            <rect x="12" y="12" width="7" height="7" rx="1.5" stroke="#854F0B" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="portal-body">
+          <div class="card-tool-name">Portals</div>
+          <div class="card-full-name">Role-based access</div>
+          <div class="card-desc" style="margin-top:6px;">Dedicated spaces for teachers, administrators, and parents to manage their responsibilities.</div>
+        </div>
+      </div>
+
+      <hr class="portal-divider">
+
+      <div class="portal-links">
+
+        <a class="portal-link" href="portal.html">
+          <div class="portal-link-icon" style="background:#EAF3DE;">
+            <svg viewBox="0 0 15 15" fill="none">
+              <rect x="1.5" y="2" width="12" height="8" rx="1.2" stroke="#3B6D11" stroke-width="1.3"/>
+              <path d="M5 13h5M7.5 10v3" stroke="#3B6D11" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="portal-link-name">Teacher</div>
+          <div class="portal-link-arrow">→</div>
+        </a>
+
+        <a class="portal-link" href="portal.html">
+          <div class="portal-link-icon" style="background:#EEEDFE;">
+            <svg viewBox="0 0 15 15" fill="none">
+              <path d="M7.5 1.5L2 4.5V7.5C2 10.5 4.4 13.2 7.5 14C10.6 13.2 13 10.5 13 7.5V4.5L7.5 1.5Z" stroke="#534AB7" stroke-width="1.3" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="portal-link-name">Admin</div>
+          <div class="portal-link-arrow">→</div>
+        </a>
+
+        <a class="portal-link" href="portal.html">
+          <div class="portal-link-icon" style="background:#FAECE7;">
+            <svg viewBox="0 0 15 15" fill="none">
+              <circle cx="5.5" cy="4.5" r="2" stroke="#993C1D" stroke-width="1.3"/>
+              <circle cx="10" cy="5" r="1.6" stroke="#993C1D" stroke-width="1.3"/>
+              <path d="M1.5 12c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#993C1D" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M10.5 10c1.4 0 2.5 0.9 2.5 2" stroke="#993C1D" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="portal-link-name">Parent</div>
+          <div class="portal-link-arrow">→</div>
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+
+  <p class="footer">SchoolKit &copy; 2026</p>
+
+</body>
+</html>

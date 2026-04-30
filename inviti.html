@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolKit — INVITI Inventory Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F6F4EF;
+    color: #1A1A18;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: #5F5E5A;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .back-link:hover { color: #1A1A18; }
+
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    background: #993C1D;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 20px; height: 20px; }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: #1A1A18;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: 600;
+    color: #993C1D;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 14px;
+    color: #5F5E5A;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    background: #993C1D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn:hover { background: #85351A; }
+
+  .btn-secondary {
+    background: white;
+    color: #993C1D;
+    border: 1px solid #993C1D;
+  }
+
+  .btn-secondary:hover { background: #FAECE7; }
+
+  .info-card {
+    background: white;
+    border: 0.5px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+  }
+
+  .info-card h2 {
+    font-size: 20px;
+    margin-bottom: 1rem;
+    color: #1A1A18;
+  }
+
+  .info-card p {
+    color: #5F5E5A;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <a href="index.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Back to Tools
+      </a>
+      <div class="logo-mark">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M4 8h14v10a1 1 0 01-1 1H5a1 1 0 01-1-1V8z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M2 8h18" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M8 8V6a1 1 0 011-1h4a1 1 0 011 1v2" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M9 13h4M11 11v4" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>INVITI - Inventory Management</h1>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">1,247</div>
+        <div class="stat-label">Total Items</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">89</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">23</div>
+        <div class="stat-label">Low Stock Alerts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">₦2.4M</div>
+        <div class="stat-label">Total Value</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2v12M2 8h12" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Add Item
+      </button>
+      <button class="btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="6" cy="6" r="3" stroke="white" stroke-width="1.5"/>
+          <path d="M10.5 13.5a7 7 0 00-9 0" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Generate Report
+      </button>
+      <button class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8l2 2 6-6" stroke="#993C1D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Audit Stock
+      </button>
+      <button class="btn btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M11 6H5a2 2 0 00-2 2v4a2 2 0 002 2h6a2 2 0 002-2V8a2 2 0 00-2-2z" stroke="#993C1D" stroke-width="1.5"/>
+          <path d="M8 6V4a2 2 0 00-2-2H6a2 2 0 00-2 2v2" stroke="#993C1D" stroke-width="1.5"/>
+        </svg>
+        Settings
+      </button>
+    </div>
+
+    <div class="info-card">
+      <h2>Inventory Management System</h2>
+      <p>INVITI helps you efficiently track and manage all school assets, supplies, and equipment. Monitor stock levels, set up automatic alerts for low inventory, generate reports, and maintain accurate records of all school resources.</p>
+    </div>
+  </div>
+
+</body>
+</html>
