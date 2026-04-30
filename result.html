@@ -51,6 +51,55 @@ body{font-family:'Sora',sans-serif;background:var(--paper);color:var(--ink);min-
 .otp-display-code{font-size:24px;font-weight:700;color:var(--accent2);letter-spacing:4px;margin:8px 0;font-family:'Sora',sans-serif;}
 .otp-copy-btn{background:var(--accent);color:white;border:none;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:500;cursor:pointer;transition:background .15s;margin-top:4px;}
 .otp-copy-btn:hover{background:var(--accent2);}
+
+/* ===================== REPORT CARD STYLES ===================== */
+.report-card-container{background:white;border:1px solid var(--paper3);border-radius:12px;padding:2rem;max-width:900px;margin:0 auto;font-family:'Sora',sans-serif;box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+.report-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1rem;border-bottom:2px solid var(--accent);}
+.school-info{text-align:left;}
+.school-name{font-size:24px;font-weight:700;color:var(--ink);margin:0 0 4px 0;}
+.school-address{font-size:14px;color:var(--ink3);margin:0 0 4px 0;}
+.school-motto{font-size:12px;font-style:italic;color:var(--ink3);margin:0;}
+.school-logo{flex-shrink:0;}
+.student-info-section{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding:1rem;background:var(--paper2);border-radius:8px;}
+.student-details{flex:1;}
+.info-row{display:flex;margin-bottom:8px;}
+.info-row .label{font-weight:600;color:var(--ink2);width:120px;flex-shrink:0;}
+.info-row .value{color:var(--ink);font-weight:500;}
+.student-photo{flex-shrink:0;margin-left:2rem;}
+.section-title{font-size:18px;font-weight:600;color:var(--ink);margin-bottom:1rem;border-bottom:2px solid var(--accent-light);padding-bottom:4px;}
+.report-table{width:100%;border-collapse:collapse;margin-bottom:2rem;}
+.report-table th{background:var(--accent);color:white;padding:12px 8px;text-align:left;font-weight:600;font-size:13px;}
+.report-table td{padding:10px 8px;border-bottom:1px solid var(--paper3);font-size:13px;}
+.report-table .summary-row{background:var(--paper2);font-weight:600;}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+.skill-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--paper2);border-radius:8px;}
+.skill-label{font-weight:600;color:var(--ink2);}
+.skill-rating{display:flex;gap:4px;}
+.skill-star{font-size:20px;color:var(--paper3);transition:color 0.2s;}
+.skill-star.filled{color:#FFD700;}
+.comment-box{background:var(--paper2);padding:1rem;border-radius:8px;margin-bottom:1rem;}
+.comment-box p{margin:0;color:var(--ink);line-height:1.6;}
+.attendance-stats{display:flex;justify-content:space-around;gap:1rem;}
+.stat-item{text-align:center;padding:1rem;background:var(--paper2);border-radius:8px;flex:1;}
+.stat-number{display:block;font-size:24px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+.stat-label{font-size:12px;color:var(--ink3);text-transform:uppercase;}
+.signatures-section{display:flex;justify-content:space-between;gap:2rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--paper3);}
+.signature-item{text-align:center;flex:1;}
+.signature-line{height:40px;border-bottom:2px solid var(--ink);margin-bottom:8px;}
+.signature-label{font-size:12px;color:var(--ink3);text-transform:uppercase;}
+
+/* Print styles */
+@media print{
+  .report-card-container{box-shadow:none;border:1px solid #000;margin:0;padding:1rem;}
+  .page-header{display:none;}
+  .btn{display:none;}
+  .report-header{page-break-after:always;}
+  .academic-section{page-break-inside:avoid;}
+  .psychomotor-section{page-break-inside:avoid;}
+  .comments-section{page-break-inside:avoid;}
+  .attendance-section{page-break-inside:avoid;}
+  .signatures-section{page-break-inside:avoid;}
+}
 .wa-badge{display:flex;align-items:center;gap:8px;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:10px 13px;font-size:12px;color:#2e7d32;margin-bottom:14px;}
 .login-footer{font-size:11px;color:var(--ink3);text-align:center;margin-top:16px;}
 .phone-row{display:flex;gap:8px;}
@@ -942,18 +991,426 @@ function renderStudentReport(){
   const approvals=DB.getOr('approvals',{});
   const psychomotor=DB.getOr('psychomotor',{});
   
+  // Mock data for demonstration
+  const mockSubjects = [
+    {name: 'Mathematics', ca: 38, exam: 58, total: 96, grade: 'A1', remark: 'Excellent'},
+    {name: 'English Language', ca: 35, exam: 55, total: 90, grade: 'A2', remark: 'Very Good'},
+    {name: 'Basic Science', ca: 32, exam: 48, total: 80, grade: 'B2', remark: 'Good'},
+    {name: 'Social Studies', ca: 30, exam: 45, total: 75, grade: 'B3', remark: 'Good'},
+    {name: 'CRS/IRS', ca: 28, exam: 42, total: 70, grade: 'C4', remark: 'Credit'},
+    {name: 'French', ca: 25, exam: 40, total: 65, grade: 'C5', remark: 'Credit'},
+    {name: 'Agric Science', ca: 30, exam: 38, total: 68, grade: 'C5', remark: 'Credit'},
+    {name: 'Business Studies', ca: 27, exam: 43, total: 70, grade: 'C4', remark: 'Credit'},
+    {name: 'Physical Education', ca: 35, exam: 50, total: 85, grade: 'B2', remark: 'Good'}
+  ];
+  
+  const mockPsychomotor = {
+    neatness: 4,
+    punctuality: 5,
+    creativity: 3,
+    sports: 4,
+    conduct: 4
+  };
+  
+  const totalScore = mockSubjects.reduce((sum, subj) => sum + subj.total, 0);
+  const averageScore = Math.round(totalScore / mockSubjects.length);
+  const overallGrade = getGrade(averageScore);
+  
   return`<div class="page-header"><h1 class="page-title">Report Card</h1>
     <div class="page-sub">${student.name} (${student.id}) · ${student.cls}</div>
   </div>
-  <div class="table-card">
-    <div class="table-card-header">
-      <span class="table-card-title">Academic Report</span>
-      <button class="btn btn-primary btn-sm" onclick="downloadReportCard()">Download PDF</button>
+  
+  <div class="report-card-container">
+    <!-- School Header -->
+    <div class="report-header">
+      <div class="school-info">
+        <h2 class="school-name">${school.name || 'Bright Future Academy'}</h2>
+        <p class="school-address">${school.address || 'No. 5 Adekunle Street, Port Harcourt'}</p>
+        <p class="school-motto">${school.motto || 'Excellence in All Things'}</p>
+      </div>
+      <div class="school-logo">
+        <div style="width:80px;height:80px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:bold;">
+          ${school.name ? school.name.charAt(0) : 'B'}
+        </div>
+      </div>
     </div>
-    <div style="padding:1rem;text-align:center">
-      <p style="color:var(--ink3)">Report card generation coming soon...</p>
+    
+    <!-- Student Info -->
+    <div class="student-info-section">
+      <div class="student-details">
+        <div class="info-row">
+          <span class="label">Student Name:</span>
+          <span class="value">${student.name}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Admission No:</span>
+          <span class="value">${student.id}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Class:</span>
+          <span class="value">${student.cls}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Session:</span>
+          <span class="value">${school.session || '2024/2025'}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Term:</span>
+          <span class="value">${school.currentTerm || '2nd Term'}</span>
+        </div>
+      </div>
+      <div class="student-photo">
+        <div style="width:100px;height:120px;background:var(--paper2);border:2px solid var(--paper3);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink3);">
+          <svg width="40" height="40" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Academic Performance -->
+    <div class="academic-section">
+      <h3 class="section-title">Academic Performance</h3>
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>CA (40)</th>
+            <th>Exam (60)</th>
+            <th>Total (100)</th>
+            <th>Grade</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${mockSubjects.map(subject => `
+            <tr>
+              <td>${subject.name}</td>
+              <td>${subject.ca}</td>
+              <td>${subject.exam}</td>
+              <td><strong>${subject.total}</strong></td>
+              <td><span class="grade ${getGrade(subject.total).cls}">${subject.grade}</span></td>
+              <td>${subject.remark}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+        <tfoot>
+          <tr class="summary-row">
+            <td colspan="3"><strong>Total/Average</strong></td>
+            <td><strong>${totalScore}</strong></td>
+            <td><strong>${averageScore}</strong></td>
+            <td><span class="grade ${overallGrade.cls}">${overallGrade.label}</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    
+    <!-- Psychomotor Skills -->
+    <div class="psychomotor-section">
+      <h3 class="section-title">Psychomotor & Affective Skills</h3>
+      <div class="skills-grid">
+        <div class="skill-item">
+          <span class="skill-label">Neatness</span>
+          <div class="skill-rating">
+            ${[1,2,3,4,5].map(i => `
+              <div class="skill-star ${i <= mockPsychomotor.neatness ? 'filled' : ''}">★</div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-label">Punctuality</span>
+          <div class="skill-rating">
+            ${[1,2,3,4,5].map(i => `
+              <div class="skill-star ${i <= mockPsychomotor.punctuality ? 'filled' : ''}">★</div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-label">Creativity</span>
+          <div class="skill-rating">
+            ${[1,2,3,4,5].map(i => `
+              <div class="skill-star ${i <= mockPsychomotor.creativity ? 'filled' : ''}">★</div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-label">Sports</span>
+          <div class="skill-rating">
+            ${[1,2,3,4,5].map(i => `
+              <div class="skill-star ${i <= mockPsychomotor.sports ? 'filled' : ''}">★</div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="skill-item">
+          <span class="skill-label">Conduct</span>
+          <div class="skill-rating">
+            ${[1,2,3,4,5].map(i => `
+              <div class="skill-star ${i <= mockPsychomotor.conduct ? 'filled' : ''}">★</div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Comments -->
+    <div class="comments-section">
+      <h3 class="section-title">Teacher's Comments</h3>
+      <div class="comment-box">
+        <p><strong>Class Teacher's Remark:</strong> ${student.name} has shown remarkable improvement this term. Active participation in class discussions and consistent performance in assignments. Keep up the excellent work!</p>
+      </div>
+      <div class="comment-box">
+        <p><strong>Principal's Comment:</strong> Outstanding academic performance. The student demonstrates leadership qualities and maintains excellent conduct. We are proud of your achievements and expect continued excellence.</p>
+      </div>
+    </div>
+    
+    <!-- Attendance -->
+    <div class="attendance-section">
+      <h3 class="section-title">Attendance Record</h3>
+      <div class="attendance-stats">
+        <div class="stat-item">
+          <span class="stat-number">85</span>
+          <span class="stat-label">Days Present</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">5</span>
+          <span class="stat-label">Days Absent</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">94.4%</span>
+          <span class="stat-label">Attendance Rate</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Signatures -->
+    <div class="signatures-section">
+      <div class="signature-item">
+        <div class="signature-line"></div>
+        <span class="signature-label">Class Teacher</span>
+      </div>
+      <div class="signature-item">
+        <div class="signature-line"></div>
+        <span class="signature-label">Principal</span>
+      </div>
+      <div class="signature-item">
+        <div class="signature-line"></div>
+        <span class="signature-label">Parent/Guardian</span>
+      </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div style="margin-top:2rem;text-align:center">
+      <button class="btn btn-primary" onclick="downloadReportCard()">📄 Download PDF</button>
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Report</button>
     </div>
   </div>`;
+}
+
+// ═══ TEACHER HELPER FUNCTIONS ═══
+function updateEntrySubjects(){
+  const selectedClass=document.getElementById('entry-class').value;
+  const teacher=currentUser.teacher;
+  const subjectSelect=document.getElementById('entry-subject');
+  
+  if(!selectedClass){
+    subjectSelect.innerHTML='<option value="">Choose class first...</option>';
+    return;
+  }
+  
+  // Filter subjects based on assigned classes
+  const availableSubjects=teacher.subjects.filter(subject=>{
+    return teacher.classes.includes(selectedClass);
+  });
+  
+  subjectSelect.innerHTML='<option value="">Choose subject...</option>'+
+    availableSubjects.map(subject=>`<option value="${subject}">${subject}</option>`).join('');
+}
+
+function loadEntryStudents(){
+  const selectedClass=document.getElementById('entry-class').value;
+  const selectedSubject=document.getElementById('entry-subject').value;
+  const studentsDiv=document.getElementById('entry-students');
+  
+  if(!selectedClass||!selectedSubject){
+    studentsDiv.innerHTML='';
+    return;
+  }
+  
+  const students=DB.getOr('students',[]).filter(s=>s.cls===selectedClass);
+  const results=DB.getOr('results',{});
+  const school=DB.getOr('school',{});
+  const key=`${school.session}|${school.currentTerm}|${selectedClass}|${selectedSubject}`;
+  const existingResults=results[key]||{};
+  
+  studentsDiv.innerHTML=`
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-card-title">Enter Results - ${selectedClass} · ${selectedSubject}</span>
+        <button class="btn btn-primary btn-sm" onclick="saveEntryResults('${selectedClass}','${selectedSubject}')">Save Results</button>
+      </div>
+      <div style="padding:1rem;overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th><th>Admission No.</th><th>CA (40)</th><th>Exam (60)</th><th>Total</th><th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students.map(student=>{
+              const existing=existingResults[student.id]||{ca:0,exam:0};
+              const total=existing.ca+existing.exam;
+              const grade=getGrade(total);
+              return`<tr>
+                <td>${student.name}</td>
+                <td>${student.id}</td>
+                <td><input type="number" id="ca_${student.id}" min="0" max="40" value="${existing.ca}" style="width:60px;padding:4px;border:1px solid var(--paper3);border-radius:4px;"></td>
+                <td><input type="number" id="exam_${student.id}" min="0" max="60" value="${existing.exam}" style="width:60px;padding:4px;border:1px solid var(--paper3);border-radius:4px;"></td>
+                <td><span id="total_${student.id}">${total}</span></td>
+                <td><span class="grade ${grade.cls}">${grade.label}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  
+  // Add change listeners to update totals
+  students.forEach(student=>{
+    const caInput=document.getElementById(`ca_${student.id}`);
+    const examInput=document.getElementById(`exam_${student.id}`);
+    const totalSpan=document.getElementById(`total_${student.id}`);
+    
+    [caInput,examInput].forEach(input=>{
+      input.addEventListener('input',()=>{
+        const ca=parseInt(caInput.value)||0;
+        const exam=parseInt(examInput.value)||0;
+        totalSpan.textContent=ca+exam;
+      });
+    });
+  });
+}
+
+function saveEntryResults(cls,subject){
+  const students=DB.getOr('students',[]).filter(s=>s.cls===cls);
+  const results=DB.getOr('results',{});
+  const school=DB.getOr('school',{});
+  const key=`${school.session}|${school.currentTerm}|${cls}|${subject}`;
+  const entryData={};
+  
+  let valid=true;
+  students.forEach(student=>{
+    const ca=parseInt(document.getElementById(`ca_${student.id}`).value)||0;
+    const exam=parseInt(document.getElementById(`exam_${student.id}`).value)||0;
+    
+    if(ca<0||ca>40||exam<0||exam>60){
+      showToast(`Invalid scores for ${student.name}. CA: 0-40, Exam: 0-60`,'error');
+      valid=false;
+      return;
+    }
+    
+    entryData[student.id]={
+      ca,exam,submittedBy:currentUser.teacherId,
+      submittedAt:new Date().toISOString()
+    };
+  });
+  
+  if(!valid)return;
+  
+  results[key]=entryData;
+  DB.set('results',results);
+  
+  // Add to submissions for approval
+  const submissions=DB.getOr('submissions',{});
+  submissions[key]=entryData;
+  DB.set('submissions',submissions);
+  
+  writeAudit('create','Results',`Submitted ${cls} ${subject} results for ${students.length} students`);
+  showToast('Results submitted for approval ✓','success');
+  
+  // Reload the page
+  loadEntryStudents();
+}
+
+function generateBroadsheet(){
+  const selectedClass=document.getElementById('broadsheet-class').value;
+  const selectedSubject=document.getElementById('broadsheet-subject').value;
+  const outputDiv=document.getElementById('broadsheet-output');
+  
+  if(!selectedClass||!selectedSubject){
+    showToast('Select class and subject','error');
+    return;
+  }
+  
+  const students=DB.getOr('students',[]).filter(s=>s.cls===selectedClass);
+  const results=DB.getOr('results',{});
+  const approvals=DB.getOr('approvals',{});
+  const school=DB.getOr('school',{});
+  const key=`${school.session}|${school.currentTerm}|${selectedClass}|${selectedSubject}`;
+  const resultData=results[key]||{};
+  const isApproved=approvals[key]==='approved';
+  
+  if(!isApproved){
+    showToast('Results not yet approved for this class/subject','error');
+    return;
+  }
+  
+  outputDiv.innerHTML=`
+    <div class="table-card">
+      <div class="table-card-header">
+        <span class="table-card-title">Broadsheet - ${selectedClass} · ${selectedSubject}</span>
+        <button class="btn btn-primary btn-sm" onclick="downloadBroadsheet('${selectedClass}','${selectedSubject}')">Download PDF</button>
+      </div>
+      <div style="padding:1rem">
+        <div style="text-align:center;margin-bottom:1rem">
+          <h3 style="margin:0;color:var(--ink)">${school.name}</h3>
+          <p style="margin:4px 0;color:var(--ink3)">${school.address}</p>
+          <p style="margin:4px 0;color:var(--ink3)">${school.session} - ${school.currentTerm}</p>
+          <p style="margin:4px 0;font-weight:600">${selectedClass} - ${selectedSubject}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>S/N</th><th>Name</th><th>Admission No.</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Remark</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students.map((student,index)=>{
+              const scores=resultData[student.id]||{ca:0,exam:0};
+              const total=scores.ca+scores.exam;
+              const grade=getGrade(total);
+              return`<tr>
+                <td>${index+1}</td>
+                <td>${student.name}</td>
+                <td>${student.id}</td>
+                <td>${scores.ca}</td>
+                <td>${scores.exam}</td>
+                <td><strong>${total}</strong></td>
+                <td><span class="grade ${grade.cls}">${grade.label}</span></td>
+                <td>${grade.remark}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:1rem;text-align:center">
+          <p style="color:var(--ink3);font-size:12px">Total Students: ${students.length}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function downloadBroadsheet(cls,subject){
+  showToast('PDF download coming soon...','info');
+}
+
+function downloadReportCard(){
+  showToast('PDF download coming soon...','info');
+}
+
+// ═══ MODAL FUNCTIONS ═══
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
 }
 
 // ═══ PAGE ROUTER ═══
