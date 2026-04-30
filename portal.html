@@ -596,8 +596,8 @@ textarea { resize:vertical; min-height:76px; }
       Sign out
     </div>
     <div class="sb-suite">
-      <div class="sb-suite-lnk" onclick="toast('Redirecting to SRMS…')">SRMS</div>
-      <div class="sb-suite-lnk" onclick="toast('Redirecting to EduTrack…')">EduTrack</div>
+      <a href="result.html" target="_blank" class="sb-suite-lnk" style="text-decoration:none;color:inherit">SRMS</a>
+      <a href="edutrack-ng/" target="_blank" class="sb-suite-lnk" style="text-decoration:none;color:inherit">EduTrack</a>
     </div>
   </div>
 </aside>
@@ -1008,9 +1008,9 @@ PAGES['a-dashboard'] = () => `
       <div class="qa-card" onclick="showPage('a-applications')"><div class="qa-icon">📋</div><div class="qa-label">Applications</div><div class="qa-desc">3 pending</div></div>
       <div class="qa-card" onclick="showPage('a-students')"><div class="qa-icon">🎓</div><div class="qa-label">Students</div><div class="qa-desc">${ALL_STUDENTS.length} enrolled</div></div>
       <div class="qa-card" onclick="showPage('a-teachers')"><div class="qa-icon">👨‍🏫</div><div class="qa-label">Teachers</div><div class="qa-desc">${ALL_TEACHERS.length} staff</div></div>
-      <div class="qa-card" onclick="openEduTrack()"><div class="qa-icon">💰</div><div class="qa-label">EduTrack</div><div class="qa-desc">Fee management</div></div>
-      <div class="qa-card" onclick="toast('Opening SRMS — Result Management System…','ok')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>
-      <div class="qa-card" onclick="toast('Opening Schoolkit Comms Portal…','ok')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">Messages &amp; notices</div></div>
+      <div class="qa-card" onclick="window.open('edutrack-ng/', '_blank')"><div class="qa-icon">💰</div><div class="qa-label">EduTrack</div><div class="qa-desc">Fee management</div></div>
+      <div class="qa-card" onclick="window.open('result.html', '_blank')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>
+      <div class="qa-card" onclick="window.open('commo.html', '_blank')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">Messages &amp; notices</div></div>
     </div>
   </div>
 </div>
@@ -1590,14 +1590,14 @@ PAGES['p-dashboard'] = () => {
         '<div class="qa-card" onclick="showPage(\'p-reports\')"><div class="qa-icon">📄</div><div class="qa-label">Report Cards</div><div class="qa-desc">Download PDF</div></div>' +
         '<div class="qa-card" onclick="showPage(\'p-attendance\')"><div class="qa-icon">📅</div><div class="qa-label">Attendance</div><div class="qa-desc">'+w.att.pct+'% present</div></div>' +
         '<div class="qa-card" onclick="showPage(\'p-apply\')"><div class="qa-icon">✏️</div><div class="qa-label">New Admission</div><div class="qa-desc">Apply now</div></div>' +
-        '<div class="qa-card" onclick="toast(\'Opening SRMS…\',\'ok\')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>' +
-        '<div class="qa-card" onclick="toast(\'Opening Comms Portal…\',\'ok\')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">School notices</div></div>' +
+        '<div class="qa-card" onclick="window.open(\'result.html\', \'_blank\')" style="border-color:var(--green)"><div class="qa-icon">📊</div><div class="qa-label">SRMS</div><div class="qa-desc">Result management</div></div>' +
+        '<div class="qa-card" onclick="window.open(\'commo.html\', \'_blank\')" style="border-color:var(--blue)"><div class="qa-icon">💬</div><div class="qa-label">Comms Portal</div><div class="qa-desc">School notices</div></div>' +
       '</div></div>' +
       '<div class="card"><div class="card-title" style="margin-bottom:10px">Fee Summary — '+w.name+'</div>' +
         '<div class="fee-row"><span>Total fees</span><span class="fee-amt neut">₦'+w.fees.total.toLocaleString()+'</span></div>' +
         '<div class="fee-row"><span>Amount paid</span><span class="fee-amt paid">₦'+w.fees.paid.toLocaleString()+'</span></div>' +
         '<div class="fee-row"><span style="font-weight:500">Balance</span><span class="fee-amt '+(w.fees.owed>0?'owed':'paid')+'">₦'+w.fees.owed.toLocaleString()+'</span></div>' +
-        (w.fees.owed>0?'<button class="btn btn-primary gold btn-sm" style="margin-top:12px;width:100%" onclick="toast(\'Redirecting to EduTrack\u2026\')">Pay Now → EduTrack</button>':'') +
+        (w.fees.owed>0?'<button class="btn btn-primary gold btn-sm" style="margin-top:12px;width:100%" onclick="window.open(\'edutrack-ng/\', \'_blank\')">Pay Now → EduTrack</button>':'') +
       '</div>' +
     '</div>' +
   '</div>';
@@ -1624,7 +1624,7 @@ PAGES['p-results'] = () => {
 PAGES['p-fees'] = () => {
   const w = activeWard;
   return '<div class="section-hd"><div><div class="section-title">Fee Balance</div><div class="section-sub">'+w.name+' · '+w.cls+' · via EduTrack</div></div>' +
-    (w.fees.owed>0?'<button class="btn btn-primary gold" onclick="toast(\'Redirecting to EduTrack\u2026\')">Pay Now → EduTrack</button>':'') + '</div>' +
+    (w.fees.owed>0?'<button class="btn btn-primary gold" onclick="window.open(\'edutrack-ng/\', \'_blank\')">Pay Now → EduTrack</button>':'') + '</div>' +
     wardSwitcher('p-fees') +
     '<div class="stats-grid cols-3" style="margin-bottom:18px">' +
       '<div class="stat-card"><div class="stat-label">Total Fees</div><div class="stat-val" style="font-size:22px">₦'+w.fees.total.toLocaleString()+'</div></div>' +
