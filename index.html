@@ -363,5 +363,94 @@
 
   <p class="footer">SchoolKit &copy; 2026</p>
 
+  <script>
+    // Local Storage for User Preferences
+    const STORAGE = {
+      get(key) {
+        try {
+          return JSON.parse(localStorage.getItem('skoolkit_' + key)) || null;
+        } catch (e) {
+          return null;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem('skoolkit_' + key, JSON.stringify(value));
+        } catch (e) {
+          console.warn('Failed to save to localStorage:', e);
+        }
+      },
+      remove(key) {
+        try {
+          localStorage.removeItem('skoolkit_' + key);
+        } catch (e) {
+          console.warn('Failed to remove from localStorage:', e);
+        }
+      }
+    };
+
+    // Save user preferences
+    function saveUserPreferences() {
+      const prefs = {
+        lastVisited: new Date().toISOString(),
+        theme: document.body.classList.contains('dark-mode') ? 'dark' : 'light',
+        language: 'en'
+      };
+      STORAGE.set('userPreferences', prefs);
+    }
+
+    // Load user preferences
+    function loadUserPreferences() {
+      const prefs = STORAGE.get('userPreferences');
+      if (prefs) {
+        // Apply saved preferences
+        if (prefs.theme === 'dark') {
+          document.body.classList.add('dark-mode');
+        }
+      }
+    }
+
+    // Save application usage statistics
+    function saveUsageStats() {
+      const stats = STORAGE.get('usageStats') || {
+        visits: 0,
+        lastVisit: null,
+        cardsClicked: {}
+      };
+      
+      stats.visits++;
+      stats.lastVisit = new Date().toISOString();
+      
+      STORAGE.set('usageStats', stats);
+    }
+
+    // Track card clicks
+    function trackCardClick(cardType) {
+      const stats = STORAGE.get('usageStats') || { visits: 0, cardsClicked: {} };
+      stats.cardsClicked[cardType] = (stats.cardsClicked[cardType] || 0) + 1;
+      STORAGE.set('usageStats', stats);
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadUserPreferences();
+      saveUsageStats();
+      
+      // Add click tracking to cards
+      document.querySelectorAll('.card').forEach(card => {
+        const cardType = card.getAttribute('data-card-type') || 'unknown';
+        card.addEventListener('click', () => {
+          trackCardClick(cardType);
+        });
+      });
+      
+      // Save preferences when user leaves
+      window.addEventListener('beforeunload', saveUserPreferences);
+    });
+
+    // Export for global access
+    window.SchoolKitStorage = STORAGE;
+  </script>
+
 </body>
 </html>

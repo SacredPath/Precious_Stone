@@ -140,8 +140,20 @@ html,body{height:100%;font-family:var(--sans);background:var(--paper);color:var(
 .suite-chip {
   padding:5px 14px; border-radius:20px; font-size:11.5px; font-family:var(--mono);
   border:1px solid rgba(255,255,255,.15); color:rgba(255,255,255,.5);
+  cursor:pointer; transition:all .15s; display:inline-block;
 }
-.suite-chip.active { border-color:rgba(26,79,255,.6); color:rgba(100,140,255,.9); background:rgba(26,79,255,.12); }
+.suite-chip:hover { 
+  border-color:rgba(255,255,255,.3); color:rgba(255,255,255,.8); 
+  background:rgba(255,255,255,.1); transform:translateY(-1px);
+}
+.suite-chip.active { 
+  border-color:rgba(26,79,255,.6); color:rgba(100,140,255,.9); 
+  background:rgba(26,79,255,.12); 
+}
+.suite-chip.active:hover { 
+  border-color:rgba(26,79,255,.8); color:rgba(120,150,255,1); 
+  background:rgba(26,79,255,.2); 
+}
 
 /* ═══════════════════════════════════════
    APP SHELL (post-auth)
@@ -217,11 +229,13 @@ html,body{height:100%;font-family:var(--sans);background:var(--paper);color:var(
 .sb-logout:hover { color:var(--red-l); background:rgba(185,43,39,.1); }
 .sb-suite { display:flex; gap:0; margin-top:8px; }
 .sb-suite-lnk {
-  flex:1; text-align:center; font-size:10px; font-family:var(--mono);
-  color:rgba(255,255,255,.2); cursor:pointer; padding:4px;
-  border-radius:6px; transition:all .15s;
+  flex:1; text-align:center; font-size:11px; font-family:var(--mono);
+  color:rgba(255,255,255,.6); cursor:pointer; padding:6px 8px;
+  border-radius:6px; transition:all .15s; background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2); text-decoration:none;
+  display:block; font-weight:500;
 }
-.sb-suite-lnk:hover { color:rgba(255,255,255,.5); background:rgba(255,255,255,.05); }
+.sb-suite-lnk:hover { color:rgba(255,255,255,.9); background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.4); }
 
 /* ─ MAIN ─ */
 .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
@@ -435,9 +449,17 @@ textarea { resize:vertical; min-height:76px; }
 /* quick action card */
 .qa-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-lg); padding:18px; cursor:pointer; transition:all .18s; text-align:center; }
 .qa-card:hover { border-color:var(--blue); box-shadow:var(--sh); transform:translateY(-2px); }
+.qa-card:hover[style*="border-color:var(--green)"] { background:var(--green-l); border-color:var(--green); }
+.qa-card:hover[style*="border-color:var(--blue)"] { background:var(--blue-l); border-color:var(--blue); }
+.qa-card:hover[style*="border-color:var(--gold)"] { background:var(--gold-l); border-color:var(--gold); }
 .qa-icon { font-size:26px; margin-bottom:8px; }
 .qa-label { font-size:13px; font-weight:500; color:var(--ink); }
 .qa-desc { font-size:11.5px; color:var(--ink3); margin-top:2px; }
+
+/* External app links styling */
+.qa-card[style*="border-color:var(--green)"] { background:var(--green-l); border-color:var(--green); }
+.qa-card[style*="border-color:var(--blue)"] { background:var(--blue-l); border-color:var(--blue); }
+.qa-card[style*="border-color:var(--gold)"] { background:var(--gold-l); border-color:var(--gold); }
 
 /* responsive */
 @media(max-width:960px){
@@ -561,10 +583,10 @@ textarea { resize:vertical; min-height:76px; }
       <div class="auth-visual-title">One portal.<br>Three dashboards.</div>
       <div class="auth-visual-sub">Admins approve enrolments. Teachers mark attendance and scores. Parents track their child's progress — all from a single Schoolkit URL.</div>
       <div class="auth-suite-chips">
-        <div class="suite-chip active">Portal</div>
-        <div class="suite-chip">SRMS</div>
-        <div class="suite-chip">EduTrack</div>
-        <div class="suite-chip">Teacher Profile</div>
+        <div class="suite-chip active" onclick="window.location.reload()">Portal</div>
+        <a href="result.html" class="suite-chip" style="text-decoration:none;color:inherit">SRMS</a>
+        <a href="edutrack-ng/" class="suite-chip" style="text-decoration:none;color:inherit">EduTrack</a>
+        <a href="inviti.html" class="suite-chip" style="text-decoration:none;color:inherit">INVITI</a>
       </div>
     </div>
   </div>
@@ -2454,13 +2476,141 @@ function saveTeacherPassword() {
   toast('Password set for ' + ALL_TEACHERS[idx].name, 'ok');
 }
 
+// ── LOCAL STORAGE ──
+const PORTAL_STORAGE = {
+  get(key) {
+    try {
+      return JSON.parse(localStorage.getItem('portal_' + key)) || null;
+    } catch (e) {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem('portal_' + key, JSON.stringify(value));
+    } catch (e) {
+      console.warn('Failed to save to localStorage:', e);
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem('portal_' + key);
+    } catch (e) {
+      console.warn('Failed to remove from localStorage:', e);
+    }
+  }
+};
+
+// Save user session data
+function saveUserData() {
+  if (!currentUser) return;
+  
+  const userData = {
+    role: currentRole,
+    name: currentUser.name,
+    loginTime: new Date().toISOString(),
+    lastActivity: new Date().toISOString()
+  };
+  
+  PORTAL_STORAGE.set('currentUser', userData);
+  PORTAL_STORAGE.set('lastLogin', new Date().toISOString());
+}
+
+// Load user session data
+function loadUserData() {
+  const userData = PORTAL_STORAGE.get('currentUser');
+  if (userData) {
+    currentUser = userData;
+    currentRole = userData.role;
+    return true;
+  }
+  return false;
+}
+
+// Save application settings
+function saveSettings(settings) {
+  PORTAL_STORAGE.set('settings', settings);
+}
+
+// Load application settings
+function loadSettings() {
+  return PORTAL_STORAGE.get('settings') || {
+    theme: 'light',
+    language: 'en',
+    notifications: true
+  };
+}
+
+// Save teacher data changes
+function saveTeacherData() {
+  PORTAL_STORAGE.set('teachers', ALL_TEACHERS);
+}
+
+// Save student data changes
+function saveStudentData() {
+  PORTAL_STORAGE.set('students', ALL_STUDENTS);
+}
+
+// Save application data
+function saveApplicationData() {
+  const appData = {
+    teachers: ALL_TEACHERS,
+    students: ALL_STUDENTS,
+    applications: ALL_APPLICATIONS,
+    lastUpdated: new Date().toISOString()
+  };
+  PORTAL_STORAGE.set('applicationData', appData);
+}
+
+// Load application data
+function loadApplicationData() {
+  const data = PORTAL_STORAGE.get('applicationData');
+  if (data) {
+    ALL_TEACHERS = data.teachers || ALL_TEACHERS;
+    ALL_STUDENTS = data.students || ALL_STUDENTS;
+    ALL_APPLICATIONS = data.applications || ALL_APPLICATIONS;
+  }
+}
+
 // ── INIT ──
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.role-card[data-role]').forEach(card => {
-    card.addEventListener('click', () => selectRole(card.dataset.role));
+  // Load saved data
+  loadApplicationData();
+  loadSettings();
+  
+  // Try to restore user session
+  if (!loadUserData()) {
+    document.querySelectorAll('.role-card[data-role]').forEach(card => {
+      card.addEventListener('click', () => selectRole(card.dataset.role));
+    });
+    selectRole('admin');
+  }
+  
+  // Save data on changes
+  const originalSaveTeacher = saveTeacherPassword;
+  saveTeacherPassword = function(idx) {
+    originalSaveTeacher(idx);
+    saveTeacherData();
+  };
+  
+  // Auto-save every 30 seconds
+  setInterval(() => {
+    if (currentUser) {
+      saveUserData();
+      saveApplicationData();
+    }
+  }, 30000);
+  
+  // Save on page unload
+  window.addEventListener('beforeunload', () => {
+    if (currentUser) {
+      saveUserData();
+      saveApplicationData();
+    }
   });
-  selectRole('admin');
 });
-</script>
+
+// Export for global access
+window.PortalStorage = PORTAL_STORAGE;
 </body>
 </html>
